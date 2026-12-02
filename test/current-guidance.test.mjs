@@ -13,7 +13,7 @@ for (const enabled of [false, true]) {
   test(`installed 5305 guidance: overrides ${enabled ? 'enabled' : 'disabled'}`, () => {
     const events = [];
     const overrides = Object.fromEntries(['reviewWorkflow', 'prWaiting', 'browserRouting',
-      'environmentRouting', 'prToolRouting', 'deviceRouting'].map(name => [name, enabled]));
+      'environmentRouting', 'prToolRouting', 'deviceRouting', 'sudoAuthentication'].map(name => [name, enabled]));
     const policy = createPolicy(fixture.sourceVersion.slice(1), event => events.push(event), overrides);
     const context = {
       ...Object.fromEntries(fixture.sections.map((value, i) =>

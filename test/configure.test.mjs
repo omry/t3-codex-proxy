@@ -40,6 +40,7 @@ test('explicit configure page is loopback-bound, origin-checked and writes priva
   assert.ok(pageText.includes('id="environmentRouting"'));
   assert.ok(pageText.includes('id="prToolRouting"'));
   assert.ok(pageText.includes('id="deviceRouting"'));
+  assert.ok(pageText.includes('id="sudoAuthentication"'));
   const forbidden = await fetch(url + '/config', { method: 'POST', headers: {
     origin: 'http://evil.invalid', 'content-type': 'application/json',
   }, body: JSON.stringify({ realCodex: '/bin/sh' }) });
@@ -48,12 +49,13 @@ test('explicit configure page is loopback-bound, origin-checked and writes priva
   const saved = await fetch(url + '/config', { method: 'POST', headers: {
     origin: new URL(url).origin, 'content-type': 'application/json',
   }, body: JSON.stringify({ realCodex: '/bin/sh', additionalWritableRoots: [],
-    overrides: { reviewWorkflow: true, prWaiting: true, browserRouting: false, prToolRouting: false, deviceRouting: false } }) });
+    overrides: { reviewWorkflow: true, prWaiting: true, browserRouting: false, prToolRouting: false, deviceRouting: false, sudoAuthentication: false } }) });
   assert.equal(saved.status, 200);
   assert.equal((await new Promise(resolve => child.once('close', resolve))), 0);
   const stored = JSON.parse(await readFile(config));
   assert.equal(stored.realCodex, '/bin/sh');
   assert.equal(stored.overrides.prToolRouting, false);
   assert.equal(stored.overrides.deviceRouting, false);
+  assert.equal(stored.overrides.sudoAuthentication, false);
   assert.equal((await stat(config)).mode & 0o777, 0o600);
 });

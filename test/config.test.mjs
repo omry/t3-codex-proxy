@@ -25,12 +25,12 @@ test('legacy autoUpdate config is ignored while the executable remains configura
 });
 
 test('override booleans merge with enabled defaults independently', async t => {
-  for (const overrides of [{}, { reviewWorkflow: false }, { prWaiting: false }, { browserRouting: false }, { environmentRouting: false },
+  for (const overrides of [{}, { reviewWorkflow: false }, { prWaiting: false }, { browserRouting: false }, { environmentRouting: false }, { sudoAuthentication: false },
     { reviewWorkflow: false, prWaiting: false, browserRouting: false, environmentRouting: false },
     { reviewWorkflow: true, prWaiting: true, browserRouting: true, environmentRouting: true }]) {
     const file = await configFile(t, { realCodex: '/fake/codex', overrides });
     assert.deepEqual(await loadConfig({ configFile: file, env: {} }), {
-      realCodex: '/fake/codex', overrides: { reviewWorkflow: true, prWaiting: true, browserRouting: true, environmentRouting: true, prToolRouting: true, deviceRouting: true, ...overrides },
+      realCodex: '/fake/codex', overrides: { ...DEFAULT_OVERRIDES, ...overrides },
       additionalWritableRoots: [],
     });
   }

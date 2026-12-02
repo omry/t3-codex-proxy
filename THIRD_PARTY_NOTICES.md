@@ -16,6 +16,11 @@ The device-routing variant in `src/routing.mjs` and
 `test/fixtures/t3-guidance-5305.json` derive from T3 Code
 `v0.1.13-nightly.20261126.5305`, captured from the installed AppImage.
 
+The handoff, device identifier, and administrator-authentication strings in
+`src/policy.mjs`, `src/routing.mjs`, and `test/fixtures/t3-guidance-5611.json`
+derive from T3 Code `v0.1.14-nightly.20261202.5611`, captured from the installed
+AppImage on 2026-12-03. The fixture records its SHA-256 and partial coverage.
+
 T3 Code's MIT notice is reproduced below. This project does not bundle T3 Code
 or the Codex CLI.
 

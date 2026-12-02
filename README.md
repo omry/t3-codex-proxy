@@ -25,6 +25,8 @@ also need access to directories outside the normal project root.
   the user's workflow controls review routing, continuity, fixer assignment,
   delegate waits, PR waits, PR tool choice, device tool choice, and browser
   versus API/CLI/connector selection.
+- Defers sudo and administrator authentication to the user's instructions,
+  including `AGENTS.md`, instead of imposing T3's password collection method.
 - Normalizes the known `next` waiting hint in identified waiting-tool replies
   and matching output-schema literals. Preserves task identity, status, timeout
   facts, input schemas, user input, and unrelated result data. Unknown guidance
@@ -71,16 +73,19 @@ The page writes a config with this shape:
     "browserRouting": true,
     "environmentRouting": true,
     "prToolRouting": true,
-    "deviceRouting": true
+    "deviceRouting": true,
+    "sudoAuthentication": true
   }
 }
 ```
 
 `additionalWritableRoots` is a list of absolute directories to add to
-workspace-write turns. The six overrides are independent and default to
+workspace-write turns. The seven overrides are independent and default to
 `true`; set one to `false` to leave that category of T3 guidance unchanged.
-The diagnostic reports nine checks because `reviewWorkflow` controls four of
-them; each of the other five switches controls one check.
+The diagnostic reports ten checks because `reviewWorkflow` controls four of
+them; each of the other six switches controls one check. `sudoAuthentication`
+preserves non-sudo secret handling and lets your instructions select the
+administrator-authentication method. It does not change system sudo settings.
 Valid changes to roots and overrides apply to later turns while the proxy is
 running. Changing `realCodex` requires restarting T3.
 

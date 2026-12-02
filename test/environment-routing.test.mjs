@@ -12,7 +12,7 @@ for (const enabled of [false, true]) {
   test(`4774 environment routing ${enabled ? 'enabled' : 'disabled'}: initial context and reinjection`, () => {
     const events = [];
     const policy = createPolicy(version, event => events.push(event), {
-      reviewWorkflow: false, prWaiting: false, browserRouting: false, environmentRouting: enabled,
+      reviewWorkflow: false, prWaiting: false, browserRouting: false, sudoAuthentication: false, environmentRouting: enabled,
     });
     const message = { method: 'turn/start', params: { additionalContext: {
       t3_code_orchestration_07: { kind: 'application', value: fixture.context },
@@ -58,7 +58,7 @@ test('4774 environment routing requires both exact bullets before changing eithe
     for (const changed of [fixture.context.replace(bullet, ''), fixture.context.replace(bullet, `${bullet} private changed rule`)]) {
       const events = [];
       const policy = createPolicy(version, event => events.push(event), {
-        reviewWorkflow: false, prWaiting: false, browserRouting: false,
+        reviewWorkflow: false, prWaiting: false, browserRouting: false, sudoAuthentication: false,
       });
       const message = { method: 'turn/start', params: { additionalContext: {
         t3_code_orchestration_02: { kind: 'application', value: changed },
@@ -99,6 +99,8 @@ const environmentCases = [
     context: oldFixture.sections.find(section => section.includes('Another machine: `t3_environment_links`')),
   },
   { name: '4774', version, context: fixture.context },
+  { name: '5611', version: '0.1.14-nightly.20261202.5611', context: JSON.parse(readFileSync(
+    new URL('./fixtures/t3-guidance-5611.json', import.meta.url))).sections[1] },
 ];
 const routingBullet = line => /^- (?:Another machine:|A machine the user names|Unlinked \()/.test(line);
 const routingBullets = text => text.split(/\r?\n/).filter(routingBullet);
@@ -113,7 +115,7 @@ for (const environment of environmentCases) {
         const context = withLineEnding(environment.context, ending);
         const events = [];
         const policy = createPolicy(environment.version, event => events.push(event), {
-          reviewWorkflow: false, prWaiting: false, browserRouting: false, environmentRouting: enabled,
+          reviewWorkflow: false, prWaiting: false, browserRouting: false, sudoAuthentication: false, environmentRouting: enabled,
         });
         const message = { method: 'turn/start', params: { additionalContext: {
           t3_code_orchestration_07: { kind: 'application', value: context },
@@ -172,7 +174,7 @@ for (const environment of environmentCases) {
         for (const changed of [context.replace(bullet, ''), context.replace(bullet, `${bullet} private changed rule`)]) {
           const events = [];
           const policy = createPolicy(environment.version, event => events.push(event), {
-            reviewWorkflow: false, prWaiting: false, browserRouting: false, environmentRouting: true,
+            reviewWorkflow: false, prWaiting: false, browserRouting: false, sudoAuthentication: false, environmentRouting: true,
           });
           const message = { method: 'turn/start', params: { additionalContext: {
             t3_code_orchestration_02: { kind: 'application', value: changed },

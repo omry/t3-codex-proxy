@@ -61,7 +61,8 @@ The setup page edits a file with this shape:
     "browserRouting": true,
     "environmentRouting": true,
     "prToolRouting": true,
-    "deviceRouting": true
+    "deviceRouting": true,
+    "sudoAuthentication": true
   }
 }
 ```
@@ -73,9 +74,10 @@ detects a Codex executable from `PATH` as its initial value. Run
 `~/.config/t3-codex-proxy/config.json` when `XDG_CONFIG_HOME` is unset.
 `T3_CODEX_PROXY_CONFIG` can select another absolute path.
 
-The six override switches are independent. `proxy-check` reports nine
-compatibility checks: four use `reviewWorkflow`; the other five use `prWaiting`,
-`browserRouting`, `environmentRouting`, `prToolRouting`, and `deviceRouting` each.
+The seven override switches are independent. `proxy-check` reports ten
+compatibility checks: four use `reviewWorkflow`; the other six use `prWaiting`,
+`browserRouting`, `environmentRouting`, `prToolRouting`, `deviceRouting`, and
+`sudoAuthentication` each.
 
 ## Versions
 
@@ -114,6 +116,13 @@ separate. Automated fixture and isolated real-Codex checks cover these exact rel
   bullet; other inputs retained from the 3991 fixture)
 - `0.1.10-nightly.20261112.4580` (live PR-linking wording; other inputs retained
   from the 4119 fixture)
+
+The partial `0.1.14-nightly.20261202.5611` capture covers orchestration,
+browser/device guidance, the PR block, and selected tool descriptions. The
+current rules preserve its handoff and `deviceId` changes and defer sudo
+authentication to user policy. Enabled/disabled isolated real-Codex checks and
+a clean live ten-check diagnostic pass. Complete exact-version tool schemas
+and waiting results were not captured, so 5611 remains assumed compatible.
 
 New prerelease versions within a matching range receive that fix without an untested-version
 warning. The diagnostic describes them as assumed compatible. Exact-version
@@ -210,19 +219,29 @@ operations or guarantee wall-clock deadlines. The `prWaiting` switch applies
 to PR waits and does not control delegate waits.
 
 The `deviceRouting` override replaces the exact device sections captured from
-nightlies 5245 and 5305 and their `device_open` and `device_screenshot` descriptions. The
+nightlies 5245, 5305, and 5611 and their `device_open` and `device_screenshot` descriptions. The
 workflow chooses device tools and recovery. Without a selection, T3 tools remain
 the default. T3 sessions stay pinned; another session must never be reused or
 closed. Device instructions may be absent when the capability is unavailable.
 Unknown device sections and tool descriptions remain unchanged and are reported.
 This partial fixture does not establish full exact-version coverage.
 
+The `sudoAuthentication` override replaces the known combined credential/sudo
+bullet captured in nightlies 4774, 5245, 5305, and 5611. It removes sudo passwords
+from T3's `request_secret` requirement and replaces the `sudo -n` / `sudo -S`
+recipe with guidance to follow the user's administrator-authentication policy,
+including `AGENTS.md`. It preserves other secret handling and scheduling
+instructions. It does not impose graphical authentication, change system sudo
+settings, run sudo, or collect a password. Unknown wording remains visible with
+a content-free warning. The environment-routing fix for 5611 also preserves
+the new `t3_thread_handoff` instruction.
+
 ## Overrides and diagnostics
 
 The user config has an optional `overrides` object. In an unpacked checkout,
 `config.local.json` remains a development fallback. `reviewWorkflow`,
-`prWaiting`, `browserRouting`, `environmentRouting`, `prToolRouting`, and
-`deviceRouting` each default to
+`prWaiting`, `browserRouting`, `environmentRouting`, `prToolRouting`,
+`deviceRouting`, and `sudoAuthentication` each default to
 `true`; explicit `false`
 leaves that behavior's developer text and tool descriptions unchanged. Unknown names, null, arrays,
 and non-boolean values are rejected. Legacy unrelated top-level properties
@@ -247,7 +266,7 @@ For a `turn/start` request whose only input is the exact text `proxy-check` or
 application runtime context, the wrapper adds a small application-context hint
 to discover and call that tool. The user input stays unchanged. Discussion of
 the command and requests with attachments do not trigger this hint. This local
-diagnostic routing is independent of the six guidance override switches.
+diagnostic routing is independent of the seven guidance override switches.
 The agent still makes the tool call and writes the final answer; this is not a
 direct chat-command response from the wrapper.
 The result includes a read-only writable-root block with one row per configured
@@ -279,15 +298,16 @@ of the current conversation's context. Process-wide unmatched text does not
 by itself indicate conflicting instructions in this conversation. The agent
 reports a short overall result, one installation sentence with the T3 version,
 compatibility qualification, and connection status, then "Compatibility checks
-(9):" with exactly nine bullets: review context and continuity, PR waiting,
+(10):" with exactly ten bullets: review context and continuity, PR waiting,
 browser routing, review-tool routing, fixer assignment, delegate waiting and
-recovery, environment routing, PR tool routing, and device routing.
+recovery, environment routing, PR tool routing, device routing, and sudo authentication.
 Checks 1, 4, 5, and 6 use `reviewWorkflow`;
 check 2 uses `prWaiting`; check 3 uses `browserRouting`; and check 7 uses
-`environmentRouting`; check 8 uses `prToolRouting`; check 9 uses `deviceRouting`.
+`environmentRouting`; check 8 uses `prToolRouting`; check 9 uses `deviceRouting`;
+check 10 uses `sudoAuthentication`.
 Each bullet shows its
 PASS/FAIL/UNKNOWN result and a short reason, along with whether its
-override is enabled or disabled. The overall result is green only when all nine
+override is enabled or disabled. The overall result is green only when all ten
 checks pass. The overall result and each bullet use ✅ for pass, ❌ for failure,
 and ❓ for missing evidence. A disabled override can still pass. Installation
 facts have no PASS labels. It omits raw counters and internal identifiers unless
@@ -295,6 +315,11 @@ requested. New prerelease versions in a matching range are assumed compatible
 without an exact-version coverage warning. Unlisted stable releases are unsupported.
 Missing evidence about received
 guidance or connectivity is UNKNOWN.
+
+The sudo-authentication check inspects received instructions only. It must fail
+if T3's original sudo password collection or command recipe remains visible,
+even if another paragraph defers to user policy. No sudo command, password
+request, or administrator-authentication prompt is needed for this check.
 
 The PR-waiting check inspects the received developer guidance and the effective
 `watch_pull_request` description. Known unconditional watching or end-turn
