@@ -79,10 +79,21 @@ const environmentRouting4774 = { context: [[
   '- When T3 environment work is explicitly requested, use `t3_environment_links` for linked environments and `t3_environment_link` for an unlinked machine with a hint from the user\'s words. Never ask for a pairing code in chat. No link tools: say to enable Settings → Labs → Linked environments.',
 ]] };
 
+// Nightly 5611 adds same-thread handoff guidance. Preserve it on both sides
+// while still requiring the complete observed pair of machine-routing bullets.
+const environmentRouting5611 = { context: environmentRouting4774.context.map((pair, i) =>
+  i === 0 ? pair.map(text => text + ' Continuing this thread there: `t3_thread_handoff`, not a delegate.') : pair) };
+
 const environmentRoutingRules = {
   legacy: [environmentRoutingRule],
-  current: [environmentRoutingRule, environmentRouting4774],
+  current: [environmentRoutingRule, environmentRouting4774, environmentRouting5611],
 };
+
+export const SUDO_AUTHENTICATION_GUIDANCE = "For sudo and other administrator authentication, follow the user's instructions, including AGENTS.md. T3 does not select the authentication method or require collecting an administrator password through `request_secret`.";
+const sudoAuthenticationRules = { context: [[
+  '- A login, token, PIN, pairing code or sudo password only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Sudo: if `sudo -n <cmd>` needs a password, use `delivery: "file"` and run `sudo -S -p \'\' <cmd> < "$file"`; the password takes stdin, so give other input as a file argument. Asked only to schedule: `schedule_task` without running its prompt.',
+  '- A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. ' + SUDO_AUTHENTICATION_GUIDANCE + ' Asked only to schedule: `schedule_task` without running its prompt.',
+]] };
 
 const browserRoutingRules = {
   legacy: {
@@ -190,7 +201,8 @@ function rewriteGuidance(text, scope, rules, report, feature) {
     const replacements = (rules[scope] ?? []).map(([, after]) => after);
     const warning = { reviewWorkflow: 'unrecognized_review_guidance', prWaiting: 'unrecognized_pr_wait_guidance',
       browserRouting: 'unrecognized_browser_routing_guidance', environmentRouting: 'unrecognized_environment_routing_guidance',
-      prToolRouting: 'unrecognized_pr_tool_routing_guidance', deviceRouting: 'unrecognized_device_routing_guidance' }[feature];
+      prToolRouting: 'unrecognized_pr_tool_routing_guidance', deviceRouting: 'unrecognized_device_routing_guidance',
+      sudoAuthentication: 'unrecognized_sudo_authentication_guidance' }[feature];
     if (!replacements.some(after => text.includes(after))) report(warning);
   }
   return result;
@@ -235,7 +247,8 @@ export function createPolicy(version, report = () => {}, overrides) {
     browserRouting: browserRoutingRules[compatibility.fixSet] ?? {},
     environmentRouting: environmentRoutingRules[compatibility.fixSet] ?? [],
     prToolRouting: compatibility.fixSet === 'current' ? prToolRoutingRules : {},
-    deviceRouting: compatibility.fixSet === 'current' ? routingRules.deviceRouting : {} };
+    deviceRouting: compatibility.fixSet === 'current' ? routingRules.deviceRouting : {},
+    sudoAuthentication: compatibility.fixSet === 'current' ? sudoAuthenticationRules : {} };
   const observations = {
     reviewWorkflow: { rewrites: 0, unrecognized: 0 },
     prWaiting: { rewrites: 0, unrecognized: 0 },
@@ -243,6 +256,7 @@ export function createPolicy(version, report = () => {}, overrides) {
     environmentRouting: { rewrites: 0, unrecognized: 0 },
     prToolRouting: { rewrites: 0, unrecognized: 0 },
     deviceRouting: { rewrites: 0, unrecognized: 0 },
+    sudoAuthentication: { rewrites: 0, unrecognized: 0 },
     waitingResults: { rewrites: 0, unrecognized: 0 },
   };
   const apply = (text, scope, feature, rules = featureRules[feature]) => rewriteGuidance(text, scope,
@@ -253,6 +267,23 @@ export function createPolicy(version, report = () => {}, overrides) {
   const rewriteContext = (key, value) => {
     if (/^t3_code_orchestration_\d+$/.test(key)) {
       if (settings.reviewWorkflow) value = apply(value, 'context', 'reviewWorkflow');
+      if (settings.sudoAuthentication && compatibility.fixSet === 'current' && typeof value === 'string' &&
+          /\bsudo\b|administrator authentication/i.test(value)) {
+        // Match a whole known line; changed or appended policy must remain visible.
+        const pairs = sudoAuthenticationRules.context;
+        let unrecognized = false;
+        value = value.replace(/[^\r\n]+/g, line => {
+          if (pairs.some(([before]) => line === before)) return apply(line, 'context', 'sudoAuthentication');
+          if (/\bsudo\b|administrator authentication/i.test(line) && !pairs.some(([, after]) => line === after)) {
+            unrecognized = true;
+          }
+          return line;
+        });
+        if (unrecognized) {
+          observations.sudoAuthentication.unrecognized++;
+          report('unrecognized_sudo_authentication_guidance');
+        }
+      }
       if (settings.browserRouting && typeof value === 'string' && /\bpreview_|### Visuals and preview/.test(value)) {
         value = apply(value, 'context', 'browserRouting');
       }

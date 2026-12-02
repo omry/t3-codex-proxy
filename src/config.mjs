@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 
 export const DEFAULT_OVERRIDES = Object.freeze({ reviewWorkflow: true, prWaiting: true, browserRouting: true, environmentRouting: true,
-  prToolRouting: true, deviceRouting: true });
+  prToolRouting: true, deviceRouting: true, sudoAuthentication: true });
 export const DEFAULT_ADDITIONAL_WRITABLE_ROOTS = Object.freeze([]);
 
 function defaultConfigDirectory(env = process.env) {

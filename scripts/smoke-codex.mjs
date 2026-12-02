@@ -9,7 +9,7 @@ import { once } from 'node:events';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { BROWSER_ROUTING_GUIDANCE, ENVIRONMENT_ROUTING_GUIDANCE, PR_WAITING_GUIDANCE, PR_TOOL_ROUTING_GUIDANCE, REVIEW_GUIDANCE, REVIEW_FIXER_GUIDANCE, DELEGATE_WAITING_GUIDANCE, WORKFLOW_WAITING_NEXT } from '../src/policy.mjs';
+import { BROWSER_ROUTING_GUIDANCE, ENVIRONMENT_ROUTING_GUIDANCE, PR_WAITING_GUIDANCE, PR_TOOL_ROUTING_GUIDANCE, REVIEW_GUIDANCE, REVIEW_FIXER_GUIDANCE, DELEGATE_WAITING_GUIDANCE, WORKFLOW_WAITING_NEXT, SUDO_AUTHENTICATION_GUIDANCE } from '../src/policy.mjs';
 import { resolveOverrides } from '../src/config.mjs';
 import { PROXY_CHECK_REQUEST_GUIDANCE } from '../src/diagnostics.mjs';
 
@@ -240,6 +240,11 @@ requires_openai_auth = false
       assert.equal(developerText(request).includes(JSON.stringify(bullet).slice(1, -1)), !overrides.environmentRouting,
         'Original machine-routing bullets are removed only when the override is enabled');
     }
+    if (sections.some(section => section.includes('Sudo: if'))) {
+      assert.equal(developerText(request).includes(SUDO_AUTHENTICATION_GUIDANCE), overrides.sudoAuthentication);
+      assert.equal(developerText(request).includes('Sudo: if'), !overrides.sudoAuthentication);
+      assert.equal(developerText(request).includes('or sudo password only'), !overrides.sudoAuthentication);
+    }
   };
   assert.equal(developerText(modelRequests[0]).includes(REVIEW_GUIDANCE), overrides.reviewWorkflow);
   assert.equal(developerText(modelRequests[0]).includes(DELEGATE_WAITING_GUIDANCE), expectWorkflowWait);
@@ -286,7 +291,9 @@ requires_openai_auth = false
   assert.ok(diagnosticText.includes('Compatibility: covered by exact-version automated tests.') ||
     diagnosticText.includes('Compatibility: assumed compatible through the latest matching version range.'));
   assert.ok(diagnosticText.includes('Proxy check passed.'));
-  assert.ok(diagnosticText.includes('Compatibility checks (9):'));
+  assert.ok(diagnosticText.includes('Compatibility checks (10):'));
+  assert.ok(diagnosticText.includes('Sudo authentication'));
+  assert.ok(diagnosticText.includes(`Sudo-authentication override: ${overrides.sudoAuthentication ? 'enabled' : 'disabled'}`));
   assert.ok(diagnosticText.includes('Delegate waiting and recovery'));
   assert.ok(diagnosticText.includes('Effective waiting-tool metadata'));
   assert.ok(diagnosticText.includes('Isolated waiting schema evidence.'),

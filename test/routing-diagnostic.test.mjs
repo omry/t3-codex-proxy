@@ -14,7 +14,7 @@ test('diagnostic flags original device and environment descriptions even with co
   assert.equal(result.structuredContent.deviceRoutingEvidence.status, 'fail');
   assert.deepEqual(result.structuredContent.deviceRoutingEvidence.findings.map(f => f.tool), ['device_open', 'device_screenshot']);
   assert.match(result.content[0].text, /mention-based linking wording is FAIL/);
-  assert.match(result.content[0].text, /Compatibility checks \(9\)/);
+  assert.match(result.content[0].text, /Compatibility checks \(10\)/);
 });
 
 test('fixed metadata removes conflicts but still needs received context inspection', () => {

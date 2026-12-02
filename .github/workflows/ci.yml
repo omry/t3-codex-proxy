@@ -60,3 +60,7 @@ jobs:
         env:
           CODEX_PATH: ${{ steps.codex.outputs.path }}
         run: node scripts/smoke-codex.mjs
+      - name: Check nightly 5611 guidance with overrides enabled
+        run: node scripts/smoke-codex.mjs "${{ steps.codex.outputs.path }}" test/fixtures/t3-guidance-5611.json
+      - name: Check nightly 5611 guidance with overrides disabled
+        run: node scripts/smoke-codex.mjs "${{ steps.codex.outputs.path }}" test/fixtures/t3-guidance-5611.json 0.1.14-nightly.20261202.5611 '{"reviewWorkflow":false,"prWaiting":false,"browserRouting":false,"environmentRouting":false,"prToolRouting":false,"deviceRouting":false,"sudoAuthentication":false}'

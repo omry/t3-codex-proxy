@@ -1,5 +1,123 @@
 # Verification
 
+## Nightly 5611 regression repair and sudo policy; live verification passed
+
+The 2026-12-03 live diagnostic on T3 `0.1.14-nightly.20261202.5611`
+connected but failed environment routing. The received linked-machine bullet
+now appends a same-thread `t3_thread_handoff` instruction. The old paired-line
+guard therefore preserved both original routing bullets. A read-only audit of
+the installed AppImage also found a device-section mismatch: T3 now uses
+`deviceId` in its discovery and delegation instructions. Device developer
+guidance is inactive in this conversation, so the live diagnostic could not
+expose that mismatch.
+
+`test/fixtures/t3-guidance-5611.json` captures the exact orchestration sections,
+browser and device guidance, PR block, and nine selected tool descriptions
+from the installed AppImage. Its SHA-256 is
+`09a0f790043ba3b8fb6f63de880f4048343601b0a47379c776502deb2b5c0fe0`.
+The review and PR blocks, browser instructions, and most selected tool
+descriptions match the previous 5305 capture. The shorter thread-wait tool
+description still matches the existing substitution. Tool schemas and waiting
+results were not recaptured; 5611 remains assumed compatible.
+
+The local candidate adds a guarded environment variant that preserves the
+handoff sentence and a whole-device-section variant that preserves `deviceId`.
+It also adds the independent, default-enabled `sudoAuthentication` override.
+That override replaces the known combined credential/sudo bullet with guidance
+to follow the user's administrator-authentication instructions, including
+`AGENTS.md`. It removes the sudo-password collection requirement and the
+`sudo -n` / `sudo -S` recipe while preserving other secret and scheduling
+instructions. The configurator and diagnostic expose the new switch; the
+diagnostic now requires ten instruction checks. It never runs sudo to test
+this policy.
+
+The captured-source regression reproduced the environment failure before the
+repair. All 306 tests, syntax checks, and the package dry run pass. Enabled and
+all-disabled isolated real-Codex 0.173.0 smoke checks pass with the 5611 capture.
+They verify initial developer context, tagged reinjection, direct/regular tool
+metadata, waiting-result transport, and the ten-check diagnostic at fake local
+model and MCP endpoints. The repaired machine and sudo instructions reach
+inference, while the disabled path preserves T3 wording. No live T3 action was
+performed by those smoke checks. CI now includes both 5611 smoke modes.
+
+After the user explicitly approved the coordinated restart, the guarded
+`kill -TERM 2358449` command interrupted its own provider turn. The queued
+continuation resumed successfully. A process check confirmed PID 2358449 is
+gone and replacement wrapper PID 2464901 runs this checkout's app-server.
+No second restart was attempted.
+
+The replacement's live `proxy-check` connects on nightly 5611 and exposes
+`sudoAuthentication: true` and the ten-check checklist. The newly received
+`t3_code_orchestration_02` developer block contains the explicit-request
+restriction for environment linking, preserves same-thread handoff, and defers
+administrator authentication to the user's instructions including AGENTS.md.
+It omits T3's original sudo-password collection and `sudo -n` / `sudo -S`
+recipe. This verifies live delivery of both changed orchestration rules, not
+just a source or test representation change.
+
+The full retained transcript still includes the pre-restart developer block
+with original environment and sudo instructions. Under the diagnostic's rule
+that a visible older conflict remains a failure even after corrected guidance
+arrives, the resumed conversation therefore reports FAIL for environment
+routing and sudo authentication. The other eight instruction checks passed after
+inspection of received guidance, effective waiting-tool schemas, and exposed
+tool descriptions. A fresh-context live check was needed for a clean all-ten
+result; the diagnostic was not weakened to hide retained conflicts.
+
+The read-only `orchestrator_capabilities` call succeeds. Both proxy-process
+access and the current-turn create/delete marker check pass for
+`/home/omry/.local/state/awd`. Device developer guidance remains inactive here;
+only its tool descriptions were checked live. Delivery of the repaired device
+paragraph remains covered by the isolated real-Codex smoke, not a live device
+session. No device access was enabled, no administrator command or password
+prompt was used, and no system sudo setting or published release was changed.
+
+The user then explicitly authorized one temporary verification thread. The
+fresh [live verification report](t3-thread://v2/714d9612-7992-4d9f-aeae-6d77c2f5f81e/mcp:launch:03bb82bd104b868f0e4b76c854e91345d5c5180732350fcc6d9d7265e6a45155)
+completed with **all ten compatibility checks PASS** on nightly 5611. It made
+its own live `proxy-check` and `orchestrator_capabilities` calls, inspected
+received developer guidance and exposed tool descriptions, checked the returned
+waiting-tool schemas, and passed its current-turn root marker test. It reported
+no conflicting original environment or sudo instruction in its active context.
+
+The fresh thread quoted this received environment restriction:
+
+> Use T3 environment tools only when the user explicitly asks you to use a T3-linked environment or delegate work to another machine through T3.
+
+It quoted this received administrator-authentication policy:
+
+> For sudo and other administrator authentication, follow the user's instructions, including AGENTS.md. T3 does not select the authentication method or require collecting an administrator password through `request_secret`.
+
+It also confirmed receipt of the user's graphical-authentication rule from
+AGENTS.md. Device guidance was inactive in that thread too; only the exposed
+device descriptions were checked live. No device operation, sudo command,
+administrator prompt, actual delegate wait, or timeout recovery was exercised.
+
+After recording the result, the coordinator archived the temporary thread and
+confirmed its archived state through T3. No temporary thread remains active.
+
+The source and live instruction changes are truth fixes. The clean diagnostic
+confirms the installed guidance without weakening the checks or removing older
+history from the original conversation. The original conversation retains that
+historical conflict; new sessions receive the corrected policy. Nothing was
+published, and T3 5611 remains assumed compatible through its nightly range.
+
+## Release 0.1.10 independent-review correction
+
+The independent release reviewer found that the first sudo implementation could
+partly rewrite unknown text when one block contained both an exact recognized
+line and a copy with appended policy. The correction applies the substitution
+to exact individual lines, preserves LF/CRLF delimiters, and reports separate
+unknown sudo lines even when another line was recognized. A mixed-line
+regression covers initial context, reinjection, and idempotence. This changes
+handling of mixed/unknown input; the rewritten known guidance quoted in the
+live verification above is unchanged.
+
+The reviewer approved the correction after 47 focused checks and an independent
+mixed-line reproduction. The final 0.1.10 candidate passes all 307 tests, syntax
+and package checks, and enabled/disabled real-Codex 0.173.0 smoke checks. PR
+review and hosted CI must qualify the committed head before publication.
+
 ## Post-upgrade nightly 5372 check
 
 Verified locally on 2026-11-28 after the user updated and restarted T3 to
