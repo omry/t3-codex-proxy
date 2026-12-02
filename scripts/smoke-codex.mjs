@@ -9,7 +9,7 @@ import { once } from 'node:events';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { BROWSER_ROUTING_GUIDANCE, ENVIRONMENT_ROUTING_GUIDANCE, PR_WAITING_GUIDANCE, PR_TOOL_ROUTING_GUIDANCE, REVIEW_GUIDANCE, REVIEW_FIXER_GUIDANCE, DELEGATE_WAITING_GUIDANCE, WORKFLOW_WAITING_NEXT, SUDO_AUTHENTICATION_GUIDANCE } from '../src/policy.mjs';
+import { BROWSER_ROUTING_GUIDANCE, ENVIRONMENT_ROUTING_GUIDANCE, PR_WAITING_GUIDANCE, PR_TOOL_ROUTING_GUIDANCE, REVIEW_GUIDANCE, REVIEW_FIXER_GUIDANCE, DELEGATE_WAITING_GUIDANCE, WORKFLOW_WAITING_NEXT } from '../src/policy.mjs';
 import { resolveOverrides } from '../src/config.mjs';
 import { PROXY_CHECK_REQUEST_GUIDANCE } from '../src/diagnostics.mjs';
 
@@ -241,7 +241,8 @@ requires_openai_auth = false
         'Original machine-routing bullets are removed only when the override is enabled');
     }
     if (sections.some(section => section.includes('Sudo: if'))) {
-      assert.equal(developerText(request).includes(SUDO_AUTHENTICATION_GUIDANCE), overrides.sudoAuthentication);
+      assert.ok(!developerText(request).includes('For sudo and other administrator authentication,'));
+      assert.equal(developerText(request).includes('A login, token, PIN or pairing code only the user can give'), overrides.sudoAuthentication);
       assert.equal(developerText(request).includes('Sudo: if'), !overrides.sudoAuthentication);
       assert.equal(developerText(request).includes('or sudo password only'), !overrides.sudoAuthentication);
     }

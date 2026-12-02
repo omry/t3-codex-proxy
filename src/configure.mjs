@@ -48,7 +48,7 @@ textarea{min-height:6rem}fieldset{border:0;padding:0;margin:0}button{margin-top:
 <label><input type="checkbox" id="browserRouting"> Browser routing</label>
 <label><input type="checkbox" id="environmentRouting"> Environment routing</label>
 <label><input type="checkbox" id="deviceRouting"> Device tool choice</label>
-<label><input type="checkbox" id="sudoAuthentication"> Follow user sudo policy</label></fieldset>
+<label><input type="checkbox" id="sudoAuthentication"> Remove T3 sudo instructions</label></fieldset>
 <button type="submit">Save configuration</button><p id="status" role="status"></p></form></main>
 <script nonce="${nonce}">const $=id=>document.getElementById(id);const status=$('status');
 async function load(){const r=await fetch(location.pathname+'/config',{cache:'no-store'});if(!r.ok)throw Error('load_failed');const c=await r.json();$('realCodex').value=c.realCodex||'';$('roots').value=(c.additionalWritableRoots||[]).join('\\n');for(const k of ['reviewWorkflow','prWaiting','browserRouting','environmentRouting','prToolRouting','deviceRouting','sudoAuthentication'])$(k).checked=c.overrides?.[k]!==false}

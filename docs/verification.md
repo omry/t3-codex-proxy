@@ -1,6 +1,53 @@
 # Verification
 
-## Nightly 5611 regression repair and sudo policy; live verification passed
+## Release 0.1.10: remove T3 sudo instructions without replacement
+
+The user simplified the sudo requirement before merge or publication: remove
+T3's sudo-specific instructions without adding a proxy policy. The revised
+matcher removes sudo passwords from the original credential list and deletes
+the known sudo command recipe. The remaining credential and scheduling text is
+unchanged. No administrator-authentication sentence is injected. The diagnostic
+checks for that absence; it no longer requires a proxy policy sentence.
+
+The older candidate and live report below are retained as historical evidence.
+They do not verify this revised removal behavior. The revised candidate passes
+all 307 tests, syntax/package checks, and enabled/disabled real-Codex 0.173.0
+smoke checks. The independent reviewer approved its source and documentation.
+After initially leaving the revision local, the user explicitly requested the
+wrapper restart and testing. The guarded `kill -TERM 2464901` interrupted its
+own provider turn as expected. The continuation confirmed PID 2464901 is gone;
+replacement checkout wrappers 2861279 and 2862594 run the updated source.
+No additional signal was sent.
+
+The existing temporary verification thread was reused with a fresh provider
+context. Its [second live report](t3-thread://v2/714d9612-7992-4d9f-aeae-6d77c2f5f81e/mcp:launch:03bb82bd104b868f0e4b76c854e91345d5c5180732350fcc6d9d7265e6a45155)
+passed **all ten compatibility checks** on T3
+`0.1.14-nightly.20261202.5611`, assumed compatible through its nightly range.
+The report explicitly confirmed no sudo-password requirement, no `sudo -n` /
+`sudo -S` recipe, and no proxy-added administrator-authentication policy in its
+received T3 developer guidance. It quoted this complete remaining bullet:
+
+> A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Asked only to schedule: `schedule_task` without running its prompt.
+
+The user's own AGENTS.md graphical-sudo instructions remained present. Its live
+`proxy-check` and read-only `orchestrator_capabilities` calls connected, and both
+proxy-process access and the current-turn create/delete marker check passed for
+`/home/omry/.local/state/awd`. Device developer guidance remained inactive; only
+its exposed descriptions were checked live. No device operation, sudo command,
+administrator-password request, actual delegate wait, or timeout recovery was
+exercised. The changed device paragraph remains covered by isolated tests.
+
+After recording the second result, the coordinator archived the temporary
+thread again and confirmed its archived state. No new thread was created.
+
+This is a truth fix: the running proxy now removes the intrusive sudo
+instructions without adding policy. The original conversation still retains
+older developer instructions, so its historical conflicts are not used as a
+clean-check result. Release PR #18 still contains the earlier candidate; the
+removal-only revision has not been pushed. The PR is not merged and nothing is
+published. Release qualification remains on hold pending explicit resume.
+
+## Earlier nightly 5611 candidate; replacement-policy live check
 
 The 2026-12-03 live diagnostic on T3 `0.1.14-nightly.20261202.5611`
 connected but failed environment routing. The received linked-machine bullet
@@ -96,13 +143,15 @@ administrator prompt, actual delegate wait, or timeout recovery was exercised.
 After recording the result, the coordinator archived the temporary thread and
 confirmed its archived state through T3. No temporary thread remains active.
 
-The source and live instruction changes are truth fixes. The clean diagnostic
-confirms the installed guidance without weakening the checks or removing older
-history from the original conversation. The original conversation retains that
-historical conflict; new sessions receive the corrected policy. Nothing was
+For the earlier replacement-policy design, the source and live instruction
+changes were truth fixes. That clean diagnostic confirmed its installed
+guidance without weakening the checks or removing older history from the
+original conversation. It does not qualify the revised removal-only design.
+The original conversation retains that historical conflict; new sessions
+received that candidate's policy. Nothing was
 published, and T3 5611 remains assumed compatible through its nightly range.
 
-## Release 0.1.10 independent-review correction
+## Earlier replacement-policy candidate: independent-review correction
 
 The independent release reviewer found that the first sudo implementation could
 partly rewrite unknown text when one block contained both an exact recognized
@@ -110,13 +159,15 @@ line and a copy with appended policy. The correction applies the substitution
 to exact individual lines, preserves LF/CRLF delimiters, and reports separate
 unknown sudo lines even when another line was recognized. A mixed-line
 regression covers initial context, reinjection, and idempotence. This changes
-handling of mixed/unknown input; the rewritten known guidance quoted in the
-live verification above is unchanged.
+handling of mixed/unknown input. At that earlier checkpoint, the replacement
+policy quoted in the live verification above was unchanged. The user later
+removed that policy from the release design, as recorded at the top of this file.
 
 The reviewer approved the correction after 47 focused checks and an independent
-mixed-line reproduction. The final 0.1.10 candidate passes all 307 tests, syntax
-and package checks, and enabled/disabled real-Codex 0.173.0 smoke checks. PR
-review and hosted CI must qualify the committed head before publication.
+mixed-line reproduction. That earlier replacement-policy candidate passed 307
+tests, syntax/package checks, and enabled/disabled real-Codex 0.173.0 smoke
+checks. Its review and validation do not qualify the revised removal-only
+candidate.
 
 ## Post-upgrade nightly 5372 check
 
