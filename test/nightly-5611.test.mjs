@@ -9,6 +9,7 @@ import { proxyCheckResult } from '../src/diagnostics.mjs';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/t3-guidance-5611.json', import.meta.url)));
 const version = fixture.sourceVersion.slice(1);
 const sudoLine = fixture.sections[1].split('\n').find(line => line.includes('Sudo: if'));
+const remainingCredentialLine = '- A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Asked only to schedule: `schedule_task` without running its prompt.';
 const handoff = 'Continuing this thread there: `t3_thread_handoff`, not a delegate.';
 const context = () => ({
   ...Object.fromEntries(fixture.sections.map((value, i) =>
@@ -37,7 +38,8 @@ for (const enabled of [false, true]) {
     assert.equal(actual.t3_code_orchestration_02.value.includes('Another machine:'), !enabled);
     assert.ok(actual.t3_code_orchestration_02.value.includes(handoff));
     assert.equal(actual.t3_code_orchestration_02.value.includes(sudoLine), !enabled);
-    assert.equal(actual.t3_code_orchestration_02.value.includes('including AGENTS.md'), enabled);
+    assert.equal(actual.t3_code_orchestration_02.value.includes(remainingCredentialLine), enabled);
+    assert.ok(!actual.t3_code_orchestration_02.value.includes('including AGENTS.md'));
     assert.equal(actual.t3_code_tools.value.includes("Follow the user's selected workflow and device tools."), enabled);
     assert.ok(actual.t3_code_tools.value.includes('`deviceId`'));
     assert.equal(actual.t3_code_tools.value.includes('These rules override memory notes'), !enabled);
@@ -68,7 +70,7 @@ for (const enabled of [false, true]) {
   });
 }
 
-test('sudo authentication follows user policy independently of environment routing and other overrides', () => {
+test('sudo instructions are removed without replacement independently of other overrides', () => {
   for (const sudoAuthentication of [false, true]) for (const environmentRouting of [false, true]) {
     const overrides = Object.fromEntries(Object.keys(DEFAULT_OVERRIDES).map(name => [name, false]));
     const policy = createPolicy(version, () => {}, { ...overrides, sudoAuthentication, environmentRouting });
@@ -76,7 +78,8 @@ test('sudo authentication follows user policy independently of environment routi
     policy.rewriteDeveloperContext(message);
     const actual = message.params.additionalContext.t3_code_orchestration_02.value;
     assert.equal(actual.includes(sudoLine), !sudoAuthentication);
-    assert.equal(actual.includes('including AGENTS.md'), sudoAuthentication);
+    assert.equal(actual.includes(remainingCredentialLine), sudoAuthentication);
+    assert.ok(!actual.includes('including AGENTS.md'));
     assert.equal(actual.includes(ENVIRONMENT_ROUTING_GUIDANCE), environmentRouting);
     if (sudoAuthentication) {
       assert.ok(!actual.includes('sudo password') && !actual.includes('sudo -n') && !actual.includes('sudo -S'));
@@ -126,8 +129,8 @@ test('sudo matcher handles moved sections and CRLF without changing neighboring 
     policy.rewriteDeveloperContext(message);
     const output = message.params.additionalContext.t3_code_orchestration_08.value;
     assert.ok(!output.includes(sudoLine));
-    assert.ok(output.includes('including AGENTS.md'));
-    const unchanged = text => text.split(/\r?\n/).filter(line => !/sudo|administrator authentication/.test(line));
+    assert.ok(output.includes(remainingCredentialLine));
+    const unchanged = text => text.split(/\r?\n/).filter(line => !/^- A login, token, PIN/.test(line));
     assert.deepEqual(unchanged(output), unchanged(original));
   }
 });
@@ -155,7 +158,7 @@ test('mixed known and changed sudo lines preserve unknown text and original deli
     } } };
     policy.rewriteDeveloperContext(message);
     const output = message.params.additionalContext.t3_code_orchestration_02.value.split(ending);
-    assert.ok(output[0].includes('including AGENTS.md'));
+    assert.equal(output[0], remainingCredentialLine);
     assert.equal(output[1], changed);
     assert.equal(output[2], 'An unrelated rule.');
     assert.equal(output[3], output[0]);
@@ -177,7 +180,7 @@ test('diagnostic exposes sudo authentication as the tenth instruction check', ()
     const policy = createPolicy(version, () => {}, { sudoAuthentication: enabled });
     const result = proxyCheckResult(policy.diagnostics(), { tools: [] });
     assert.equal(result.structuredContent.overrides.sudoAuthentication, enabled);
-    assert.ok(result.structuredContent.expected.sudoAuthentication.includes(enabled ? 'user' : 'preserves T3'));
+    assert.ok(result.structuredContent.expected.sudoAuthentication.includes(enabled ? 'No replacement' : 'preserves T3'));
     assert.match(result.content[0].text, /Compatibility checks \(10\)/);
     assert.ok(result.content[0].text.includes('Sudo authentication'));
     assert.ok(result.content[0].text.includes('Do not run sudo'));

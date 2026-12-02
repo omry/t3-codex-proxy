@@ -119,10 +119,9 @@ separate. Automated fixture and isolated real-Codex checks cover these exact rel
 
 The partial `0.1.14-nightly.20261202.5611` capture covers orchestration,
 browser/device guidance, the PR block, and selected tool descriptions. The
-current rules preserve its handoff and `deviceId` changes and defer sudo
-authentication to user policy. Enabled/disabled isolated real-Codex checks and
-a clean live ten-check diagnostic pass. Complete exact-version tool schemas
-and waiting results were not captured, so 5611 remains assumed compatible.
+current rules preserve its handoff and `deviceId` changes and remove T3's sudo
+instructions without adding a replacement policy. Complete exact-version tool
+schemas and waiting results were not captured, so 5611 remains assumed compatible.
 
 New prerelease versions within a matching range receive that fix without an untested-version
 warning. The diagnostic describes them as assumed compatible. Exact-version
@@ -228,10 +227,10 @@ This partial fixture does not establish full exact-version coverage.
 
 The `sudoAuthentication` override replaces the known combined credential/sudo
 bullet captured in nightlies 4774, 5245, 5305, and 5611. It removes sudo passwords
-from T3's `request_secret` requirement and replaces the `sudo -n` / `sudo -S`
-recipe with guidance to follow the user's administrator-authentication policy,
-including `AGENTS.md`. It preserves other secret handling and scheduling
-instructions. It does not impose graphical authentication, change system sudo
+from T3's `request_secret` requirement and removes the `sudo -n` / `sudo -S`
+recipe without adding replacement administrator-authentication instructions.
+It preserves other secret handling and scheduling instructions. It does not
+impose graphical authentication, change system sudo
 settings, run sudo, or collect a password. Unknown wording remains visible with
 a content-free warning. The environment-routing fix for 5611 also preserves
 the new `t3_thread_handoff` instruction.
@@ -318,8 +317,9 @@ guidance or connectivity is UNKNOWN.
 
 The sudo-authentication check inspects received instructions only. It must fail
 if T3's original sudo password collection or command recipe remains visible,
-even if another paragraph defers to user policy. No sudo command, password
-request, or administrator-authentication prompt is needed for this check.
+or the proxy adds a replacement sudo policy. The user's own instructions apply
+independently and do not require another proxy policy sentence. No sudo command,
+password request, or administrator-authentication prompt is needed for this check.
 
 The PR-waiting check inspects the received developer guidance and the effective
 `watch_pull_request` description. Known unconditional watching or end-turn

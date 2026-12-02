@@ -89,10 +89,9 @@ const environmentRoutingRules = {
   current: [environmentRoutingRule, environmentRouting4774, environmentRouting5611],
 };
 
-export const SUDO_AUTHENTICATION_GUIDANCE = "For sudo and other administrator authentication, follow the user's instructions, including AGENTS.md. T3 does not select the authentication method or require collecting an administrator password through `request_secret`.";
 const sudoAuthenticationRules = { context: [[
   '- A login, token, PIN, pairing code or sudo password only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Sudo: if `sudo -n <cmd>` needs a password, use `delivery: "file"` and run `sudo -S -p \'\' <cmd> < "$file"`; the password takes stdin, so give other input as a file argument. Asked only to schedule: `schedule_task` without running its prompt.',
-  '- A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. ' + SUDO_AUTHENTICATION_GUIDANCE + ' Asked only to schedule: `schedule_task` without running its prompt.',
+  '- A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Asked only to schedule: `schedule_task` without running its prompt.',
 ]] };
 
 const browserRoutingRules = {
