@@ -1,138 +1,121 @@
-# T3 Codex Proxy
+# T3 Agent Proxy
 
-T3 Codex Proxy is a local wrapper for the Codex app-server. It applies the
-configured compatibility fixes, adds the `proxy-check` diagnostic, and can
-grant configured directories to workspace-write turns. T3 itself is not
-modified.
+T3 Agent Proxy provides local compatibility wrappers for T3's Codex and Claude
+providers. It rewrites known T3 instructions and tool descriptions so your
+workflow can control reviews, waits, tool selection, and recovery. T3 itself
+is not modified.
 
-The package requires Node.js 24 or newer and an existing Codex CLI
-installation. It has no runtime dependencies. On Windows, npm-installed
-`codex.cmd` and `codex.bat` launchers are supported.
+One npm package provides two executables:
+
+| T3 provider | Executable | Protocol |
+| --- | --- | --- |
+| Codex | `t3-codex-proxy` | Codex app-server |
+| Claude | `t3-claude-proxy` | Claude Agent SDK / stream-json |
+
+Both adapters share the guidance rules, MCP proxy, diagnostics and process
+forwarding. Antigravity support is planned follow-up work.
+
+The package requires Node.js 24+ and an existing executable for the provider
+you use. It has no runtime dependencies. Codex supports npm-installed Windows
+`codex.cmd`/`codex.bat` launchers. Claude requires its native executable; its
+adapter has been verified locally on Linux.
 
 ## Why it exists
 
-T3 adds orchestration guidance and tool descriptions to the Codex app-server.
-Some releases have made that guidance too prescriptive for workflows that need
-to keep their own review context, fixer assignment, wait deadlines, retry and
+T3 adds orchestration guidance and tool descriptions to its agents. Some
+releases have made that guidance too prescriptive for workflows that need to
+keep their own review context, fixer assignment, wait deadlines, retry and
 recovery rules, or tool choices. Browser instructions have also treated a URL
 or page name as a reason to use browser automation even when an authenticated
-API, CLI, or connector is the better interface. Workspace-write turns may
-also need access to directories outside the normal project root.
+API, CLI, or connector is the better interface.
 
 ## What it changes
 
-- Rewrites only known, version-specific T3 guidance and tool descriptions so
-  the user's workflow controls review routing, continuity, fixer assignment,
-  delegate waits, PR waits, PR tool choice, device tool choice, and browser
-  versus API/CLI/connector selection.
+- Rewrites recognized T3 guidance so your workflow controls review routing,
+  continuity, fixer assignment, delegate and PR waits, PR tool choice, device
+  tool choice, environment linking, and browser versus API/CLI selection.
 - Removes T3's sudo-password collection requirement and command recipe without
   adding an administrator-authentication policy.
-- Normalizes the known `next` waiting hint in identified waiting-tool replies
-  and matching output-schema literals. Preserves task identity, status, timeout
-  facts, input schemas, user input, and unrelated result data. Unknown guidance
-  stays unchanged and is reported instead of being broadly removed.
-- Routes T3's regular and direct MCP connections through a loopback proxy and
-  adds the read-only `proxy-check` diagnostic.
-- Adds configured writable roots to `workspaceWrite` turns and reports each
-  directory's proxy-process and Codex-turn write status.
-- Reloads valid override and writable-root edits for later turns. It does not
-  add a scheduler or timeout engine, and it does not modify T3 itself.
+- Normalizes known `next` hints in identified waiting-tool replies and matching
+  output-schema literals. Preserves task identity, status, timeout facts,
+  input schemas, user input, and unrelated result data. Unknown wording stays
+  visible and is reported.
+- Routes T3 MCP connections through a loopback proxy and adds the read-only
+  `proxy-check` diagnostic. Preserves authentication and stateless MCP metadata.
+- For Codex, adds configured writable roots to workspace-write turns and
+  reports both proxy-process access and the current Codex turn's marker test.
+  Claude keeps its own permission settings.
 
-## Install
+Codex selects rules using T3's reported version. Claude's SDK does not expose
+that version; it uses guarded substitutions for captured guidance and reports
+the version as unknown. Neither rewrite counts nor fixtures prove what the
+model received. The live diagnostic requires inspection of the actual context.
 
-Install it in the environment that runs T3's Codex backend (inside the WSL
-backend when T3 uses WSL):
+## Install and configure
 
-```sh
-npm install --global t3-codex-proxy
-```
-
-## Configure the proxy
-
-Run the one-shot setup page:
+The project/npm package has been renamed from `t3-codex-proxy` to
+`t3-agent-proxy`. The renamed package is not published yet. Until release, run
+from this checkout:
 
 ```sh
-t3-codex-proxy configure
+node bin/t3-codex-proxy.mjs configure
+node bin/t3-claude-proxy.mjs configure
 ```
 
-The explicit `configure` command prints a short-lived, token-protected
-loopback URL. Open it locally, save the Codex executable path and any optional
-settings, then close the page. The executable path must point to the original
-Codex binary, not `t3-codex-proxy`. Run `configure` again whenever you want to
-edit these settings.
+Configure only the providers you use. Each explicit `configure` command prints
+a short-lived, token-protected loopback URL. Open it locally and select the
+original provider executable, not either proxy. The page closes after saving.
 
-The page writes a config with this shape:
+After publication, installation will use:
 
-```json
-{
-  "realCodex": "/absolute/path/to/codex",
-  "additionalWritableRoots": [],
-  "overrides": {
-    "reviewWorkflow": true,
-    "prWaiting": true,
-    "browserRouting": true,
-    "environmentRouting": true,
-    "prToolRouting": true,
-    "deviceRouting": true,
-    "sudoAuthentication": true
-  }
-}
+```sh
+npm install --global t3-agent-proxy
 ```
 
-`additionalWritableRoots` is a list of absolute directories to add to
-workspace-write turns. The seven overrides are independent and default to
-`true`; set one to `false` to leave that category of T3 guidance unchanged.
-The diagnostic reports ten checks because `reviewWorkflow` controls four of
-them; each of the other six switches controls one check. `sudoAuthentication`
-preserves non-sudo secret handling and adds no replacement sudo instructions.
-It does not change system sudo settings.
-Valid changes to roots and overrides apply to later turns while the proxy is
-running. Changing `realCodex` requires restarting T3.
+The provider commands remain `t3-codex-proxy` and `t3-claude-proxy`. Their
+configuration locations and environment variables are provider-specific:
 
-The file is stored at
-`$XDG_CONFIG_HOME/t3-codex-proxy/config.json`, or
-`~/.config/t3-codex-proxy/config.json` when `XDG_CONFIG_HOME` is unset. Set
-`T3_CODEX_PROXY_CONFIG` to use another absolute path.
+| Provider | Default configuration | Explicit path variable |
+| --- | --- | --- |
+| Codex | `~/.config/t3-codex-proxy/config.json` | `T3_CODEX_PROXY_CONFIG` |
+| Claude | `~/.config/t3-claude-proxy/config.json` | `T3_CLAUDE_PROXY_CONFIG` |
+
+When set, `XDG_CONFIG_HOME` replaces `~/.config`. Existing Codex setup remains
+valid. The package rename does not migrate provider configuration or change
+which executable T3 launches.
 
 ## Configure T3
 
-In T3 Code, open **Settings → Providers → Codex**, select the provider that
-uses the Codex CLI, and set **Binary path** to:
+Set each provider's **Binary path** in **Settings → Providers** to its wrapper's
+absolute executable path. For a source checkout, use the corresponding
+`bin/t3-codex-proxy.mjs` or `bin/t3-claude-proxy.mjs`. After npm installation,
+`command -v t3-codex-proxy` or `command -v t3-claude-proxy` prints that path.
 
-```sh
-command -v t3-codex-proxy
-```
+Codex's shared app-server requires a coordinated T3 restart to adopt a changed
+executable. Claude uses the wrapper when T3 starts its next SDK process; its
+configuration is read at process startup. Coordinate any interruption before
+restarting a shared backend.
 
-On Windows PowerShell, use the absolute path returned by
-Get-Command t3-codex-proxy.
-
-Then fully quit and reopen T3 Code. This restarts its shared app-server with
-the wrapper. Existing conversations use the wrapper when resumed; a new
-conversation is not required.
+See [Codex configuration and compatibility](docs/usage.md) for writable roots,
+version support and hot reload, and [Claude setup and limitations](docs/claude.md)
+for its protocol, configuration and compatibility boundary.
 
 ## Check the installation
 
-Open a conversation with that provider and send:
+In a conversation using the configured provider, send:
 
 ```text
 proxy-check
 ```
 
-For waiting tools, the diagnostic includes the effective descriptions and full
-output schemas in its text and in `delegateWaitingEvidence.tools`. These come
-from the authenticated upstream tool list after proxy rewrites. An
-`outputSchema` value of `null` means upstream defines no output schema; a missing
-tool or description leaves evidence unavailable. The agent must inspect this
-evidence and the guidance it received before reporting PASS. The snapshot alone
-does not prove that the direct tool definitions received the same metadata.
+Claude may need ToolSearch to discover the `proxy-check` MCP tool. The diagnostic
+checks actual received guidance and tool descriptions, MCP connectivity, and
+any configured Codex writable roots. Waiting-tool descriptions and complete
+output schemas come from the authenticated upstream tool list after rewrites;
+the model must inspect its own visible context before reporting PASS.
 
-The diagnostic checks the T3 connection, compatibility guidance, MCP
-connectivity, and every configured writable directory. A directory is green
-only when both the proxy process and the Codex turn can create and delete a
-marker file.
-
-See [usage and compatibility details](docs/usage.md) and
-[verification notes](docs/verification.md).
+See [verification notes](docs/verification.md) for live evidence and its limits.
+A clean instruction check does not demonstrate timers or timeout recovery.
 
 ## Development
 
@@ -142,9 +125,9 @@ npm test
 npm run pack:check
 ```
 
-See [RELEASE.md](RELEASE.md) for the release procedure, including npm
-publication and the matching GitHub release. Use Sapling for repository history
-and commits.
+See [RELEASE.md](RELEASE.md) for the release procedure. Publication requires
+live verification, review, CI and explicit user approval. Use Sapling for
+repository history and commits.
 
 MIT licensed. See [LICENSE](LICENSE) and
 [third-party notices](THIRD_PARTY_NOTICES.md).

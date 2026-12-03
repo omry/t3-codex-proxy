@@ -243,7 +243,7 @@ test('unknown routes, web origins and external/stale endpoints are rejected', as
   const { url, proxy, received } = await setup(t, (_req, res) => res.end());
   assert.equal((await fetch(url + '/unknown')).status, 404);
   assert.equal((await fetch(url, { headers: { origin: 'http://attacker.invalid' } })).status, 404);
-  for (const endpoint of ['https://example.com/mcp', 'http://127.0.0.1/t3-codex-proxy/old/mcp', 'http://user:secret@localhost/mcp']) {
+  for (const endpoint of ['https://example.com/mcp', 'http://127.0.0.1/t3-codex-proxy/old/mcp', 'http://127.0.0.1/t3-agent-proxy/old/mcp', 'http://user:secret@localhost/mcp']) {
     assert.throws(() => proxy.register(endpoint));
   }
   assert.equal(received.length, 0);

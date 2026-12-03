@@ -1,6 +1,7 @@
-# Usage and compatibility
+# Codex adapter usage and compatibility
 
-Detailed reference for [T3 Codex Proxy](../README.md).
+Detailed reference for the Codex adapter of [T3 Agent Proxy](../README.md).
+For Claude, see [Claude setup and limitations](claude.md).
 
 ## Backend environment
 
@@ -13,7 +14,7 @@ app with a WSL backend, use paths and Node.js from inside that backend.
 Install the package globally in the backend environment:
 
 ```sh
-npm install --global t3-codex-proxy
+npm install --global t3-agent-proxy
 t3-codex-proxy configure
 ```
 

@@ -1,5 +1,86 @@
 # Verification
 
+## Claude support and t3-agent-proxy rename; local candidate
+
+The candidate provides `t3-claude-proxy` beside `t3-codex-proxy`, sharing the
+text rules, MCP rewriting, diagnostics, configuration/setup helpers and process
+forwarding. No Antigravity adapter is included. The GitHub repository is now
+[omry/t3-agent-proxy](https://github.com/omry/t3-agent-proxy), local npm metadata
+uses `t3-agent-proxy`, and the local Sapling remote points to the renamed repo.
+No source changes, release tags or npm packages have been pushed or published.
+The checkout directory and both provider command/configuration names remain
+unchanged so existing provider paths keep working.
+
+Local validation on 2026-12-04:
+
+- All 323 tests pass, including captured Claude prompt boundaries, preservation
+  of user appends/input, disabled overrides, MCP reconnects, correlated device
+  hooks, authenticated metadata, stateless diagnostic requests, structured-only
+  diagnostic clients and both setup forms. Form round-trip coverage also found
+  and repaired newline escaping.
+- Syntax/package checks pass. The renamed tarball contains both entry points
+  and shared modules, matches the checkout byte-for-byte and excludes tests,
+  local configuration and research evidence. A temporary-prefix installation
+  exposes both commands; their native version probes succeed.
+- T3 nightly 5611's bundled Claude Agent SDK `0.3.321` launches the wrapper with
+  a fake CLI/MCP server. Shared prompt rewrites, preserved user append/input and
+  authenticated metadata pass without a model request.
+- Native Claude `2.1.335` accepted initialize with an empty temporary home and
+  no user prompt or model request. The executable updated to `2.1.336` during
+  validation; its first isolated 10-second handshake timed out, and a repeat
+  passed. No native startup-performance claim is made.
+- The existing isolated real-Codex `0.173.0` smoke passes with the captured
+  nightly 5611 guidance and enabled overrides after the shared-process,
+  diagnostic and route changes. Model/MCP responses are local fixtures.
+
+After user authorization, the Claude provider's Binary path changed from
+`claude` to this checkout's `bin/t3-claude-proxy.mjs`. All other T3 settings were
+preserved. No shared backend was restarted. A private settings backup and local
+verification records are retained under `.local/claude-support/`.
+
+One user-authorized [temporary Claude verification thread](t3-thread://v2/714d9612-7992-4d9f-aeae-6d77c2f5f81e/mcp:launch:537fed2110acad4b5f9d846550beb2b8351fbf723d56b19539980a560b0c817f)
+was reused with fresh contexts. The first diagnostic failed with `Required
+request metadata is missing`. T3's stateless MCP validation requires `_meta`
+and routing headers. The proxy now preserves `_meta`, updates `Mcp-Method`
+for its tools/list authorization request and removes the obsolete `Mcp-Name`.
+A regression reproduces that failure and validates the repair.
+
+The second live report found all ten checks passing, with device guidance
+inactive. A check after the rename reported device routing UNKNOWN because
+Claude's native client projected only structured diagnostic data, omitting the
+text checklist and its inactive-device qualification. Captured tool output
+confirmed that the full checklist was absent. The proxy now includes the same
+unchanged checklist plus exact labels and override mappings in structuredContent.
+This repairs checklist delivery without weakening the evidence requirements.
+The intermediate UNKNOWN report is retained as evidence.
+
+The fourth, final live report starts `✅ Proxy check passed.` and reports all
+ten checks enabled and PASS. It follows the full checklist, inspects actual
+received system guidance, tool descriptions and waiting schemas, and succeeds
+with both live `proxy-check` and read-only `orchestrator_capabilities`. It quotes
+this received environment restriction:
+
+> Use T3 environment tools only when the user explicitly asks you to use a T3-linked environment… A host, VM, load balancer, service endpoint, or repository named as a debugging target does not by itself request environment linking.
+
+It quotes this complete remaining credential bullet:
+
+> A login, token, PIN or pairing code only the user can give: call `request_secret`, not a chat ask or a handoff. Not for access you have. Asked only to schedule: `schedule_task` without running its prompt.
+
+No T3 sudo-password requirement, sudo recipe or proxy-added replacement policy
+is visible. Device guidance is inactive; only its exposed descriptions were
+checked live. Device operations, delegate waits, timers and timeout recovery
+were not exercised. Claude still reports T3 version unknown and content-guarded
+compatibility, not a version-range match. The source capture and its limits
+remain in `test/fixtures/t3-claude-guidance-5611.json`.
+
+This is a truth fix for live instruction and diagnostic delivery. The temporary
+verification thread is archived after saving the final evidence. The T3 project
+list's cosmetic title remains `t3-codex-proxy`: its update tool rejected the
+change because this calling thread lacks full-access mode; that restriction
+was not bypassed. Independent release review, external CI, release qualification
+and explicit publication approval remain pending. The older Codex release
+evidence below is historical.
+
 ## Release 0.1.10: remove T3 sudo instructions without replacement
 
 The user simplified the sudo requirement before merge or publication: remove

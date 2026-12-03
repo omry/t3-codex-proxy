@@ -46,3 +46,8 @@ routingRules.deviceRouting.tools.push([
     .replace("the device's `hostId` and `id`", "the device's `hostId` and `deviceId`")
     .replace('pass the `hostId` and device `id`', 'pass the `hostId` and `deviceId`'),
 ]);
+
+// Claude's captured 5611 section adds tool discovery to the same device policy.
+export const CLAUDE_DEVICE_TOOL_SEARCH = ' Load them with ToolSearch `select:mcp__t3-code__device_list,mcp__t3-code__device_open,mcp__t3-code__device_screenshot,mcp__t3-code__device_close`.';
+routingRules.deviceRouting.tools.push(routingRules.deviceRouting.tools[2].map(section =>
+  section.replace('Device panel.', 'Device panel.' + CLAUDE_DEVICE_TOOL_SEARCH)));

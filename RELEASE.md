@@ -15,8 +15,8 @@ release. Use Sapling for repository history and commits.
    npm run pack:check
    ```
 
-3. For compatibility changes, run a live `proxy-check` in the running T3
-   session. Record whether the version is tested or assumed compatible.
+3. For compatibility changes, run a live `proxy-check` in a running T3
+   session for each changed provider adapter. Record whether the version is tested or assumed compatible.
 4. Complete the required independent review, PR review, and CI checks for the
    exact candidate head. Keep the source tree and release artifacts local until
    the evidence is shown to the user and publication is approved.
@@ -33,15 +33,15 @@ release. Use Sapling for repository history and commits.
 1. Confirm that the version is not already published:
 
    ```sh
-   npm view t3-codex-proxy@VERSION version
+   npm view t3-agent-proxy@VERSION version
    ```
 
 2. Build the package outside the checkout and inspect the actual tarball:
 
    ```sh
-   mkdir -p /tmp/t3-codex-proxy-release-VERSION
-   npm pack --cache /tmp/t3-codex-proxy-release-VERSION/cache \
-     --json --pack-destination /tmp/t3-codex-proxy-release-VERSION
+   mkdir -p /tmp/t3-agent-proxy-release-VERSION
+   npm pack --cache /tmp/t3-agent-proxy-release-VERSION/cache \
+     --json --pack-destination /tmp/t3-agent-proxy-release-VERSION
    ```
 
    Verify the version, file list, checksums, and that the contents match the
@@ -54,8 +54,8 @@ release. Use Sapling for repository history and commits.
    ```sh
    npm login --auth-type=web --browser=false \
      --registry=https://registry.npmjs.org \
-     --userconfig=/tmp/t3-codex-proxy-release-VERSION/npmrc \
-     --cache=/tmp/t3-codex-proxy-release-VERSION/cache
+     --userconfig=/tmp/t3-agent-proxy-release-VERSION/npmrc \
+     --cache=/tmp/t3-agent-proxy-release-VERSION/cache
    ```
 
    The user approves with their YubiKey. Continue the same pending command
@@ -64,11 +64,11 @@ release. Use Sapling for repository history and commits.
 4. Publish the exact verified tarball with the public `latest` tag:
 
    ```sh
-   npm publish /tmp/t3-codex-proxy-release-VERSION/t3-codex-proxy-VERSION.tgz \
+   npm publish /tmp/t3-agent-proxy-release-VERSION/t3-agent-proxy-VERSION.tgz \
      --access=public --tag=latest --auth-type=web --browser=false \
      --registry=https://registry.npmjs.org \
-     --userconfig=/tmp/t3-codex-proxy-release-VERSION/npmrc \
-     --cache=/tmp/t3-codex-proxy-release-VERSION/cache
+     --userconfig=/tmp/t3-agent-proxy-release-VERSION/npmrc \
+     --cache=/tmp/t3-agent-proxy-release-VERSION/cache
    ```
 
 5. Wait for registry processing, then verify the version, `latest` tag,
@@ -82,7 +82,7 @@ notes, validation evidence, npm link, and any compatibility qualification:
 
 ```sh
 gh release create vVERSION \
-  --repo omry/t3-codex-proxy \
+  --repo omry/t3-agent-proxy \
   --target MERGE_COMMIT \
   --title vVERSION \
   --latest \
