@@ -57,7 +57,7 @@ export async function runProcess({ executable, args, input = process.stdin, outp
       throw new Error('unsafe_windows_command_shell_argument');
     }
     child = spawn(executable, launchArgs, { detached: ownGroup, shell: usesWindowsCommandShell(executable),
-      stdio: ['pipe', 'pipe', 'pipe'], env: process.env });
+      stdio: ['pipe', 'pipe', 'pipe'], env: prepared?.env ?? process.env });
     child.once('exit', () => { if (ownGroup) terminate('SIGTERM'); });
     const exited = new Promise((resolve, reject) => {
       child.once('error', reject);

@@ -1,19 +1,20 @@
 # T3 Agent Proxy
 
-T3 Agent Proxy provides local compatibility wrappers for T3's Codex and Claude
-providers. It rewrites known T3 instructions and tool descriptions so your
-workflow can control reviews, waits, tool selection, and recovery. T3 itself
+T3 Agent Proxy provides local compatibility wrappers for T3's Codex, Claude and
+Antigravity providers. It rewrites known T3 instructions and tool descriptions
+so your workflow can control reviews, waits, tool selection, and recovery. T3 itself
 is not modified.
 
-One npm package provides two executables:
+One npm package provides three executables:
 
 | T3 provider | Executable | Protocol |
 | --- | --- | --- |
 | Codex | `t3-codex-proxy` | Codex app-server |
 | Claude | `t3-claude-proxy` | Claude Agent SDK / stream-json |
+| Antigravity | `t3-antigravity-proxy` | Agent Client Protocol (ACP) |
 
-Both adapters share the guidance rules, MCP proxy, diagnostics and process
-forwarding. Antigravity support is planned follow-up work.
+All adapters share the guidance rules, MCP proxy, diagnostics and process
+forwarding. Antigravity has passed a live T3 `proxy-check` locally on Linux.
 
 The package requires Node.js 24+ and an existing executable for the provider
 you use. It has no runtime dependencies. Codex supports npm-installed Windows
@@ -44,7 +45,7 @@ API, CLI, or connector is the better interface.
   `proxy-check` diagnostic. Preserves authentication and stateless MCP metadata.
 - For Codex, adds configured writable roots to workspace-write turns and
   reports both proxy-process access and the current Codex turn's marker test.
-  Claude keeps its own permission settings.
+  Claude and Antigravity keep their own permission settings.
 
 Codex selects rules using T3's reported version. Claude's SDK does not expose
 that version; it uses guarded substitutions for captured guidance and reports
@@ -60,11 +61,12 @@ from this checkout:
 ```sh
 node bin/t3-codex-proxy.mjs configure
 node bin/t3-claude-proxy.mjs configure
+node bin/agy configure
 ```
 
 Configure only the providers you use. Each explicit `configure` command prints
 a short-lived, token-protected loopback URL. Open it locally and select the
-original provider executable, not either proxy. The page closes after saving.
+original provider executable, not a proxy. The page closes after saving.
 
 After publication, installation will use:
 
@@ -83,13 +85,14 @@ npm install --global t3-agent-proxy
 Run both commands in the same backend environment and npm prefix. Uninstalling
 the old package preserves the provider configuration outside the package.
 
-The provider commands remain `t3-codex-proxy` and `t3-claude-proxy`. Their
-configuration locations and environment variables are provider-specific:
+The provider commands are `t3-codex-proxy`, `t3-claude-proxy`, and
+`t3-antigravity-proxy`. Their configuration locations and environment variables are provider-specific:
 
 | Provider | Default configuration | Explicit path variable |
 | --- | --- | --- |
 | Codex | `~/.config/t3-codex-proxy/config.json` | `T3_CODEX_PROXY_CONFIG` |
 | Claude | `~/.config/t3-claude-proxy/config.json` | `T3_CLAUDE_PROXY_CONFIG` |
+| Antigravity | `~/.config/t3-antigravity-proxy/config.json` | `T3_ANTIGRAVITY_PROXY_CONFIG` |
 
 When set, `XDG_CONFIG_HOME` replaces `~/.config`. Existing Codex setup remains
 valid. The package rename does not migrate provider configuration or change
@@ -99,8 +102,9 @@ which executable T3 launches.
 
 Set each provider's **Binary path** in **Settings → Providers** to its wrapper's
 absolute executable path. For a source checkout, use the corresponding
-`bin/t3-codex-proxy.mjs` or `bin/t3-claude-proxy.mjs`. After npm installation,
-`command -v t3-codex-proxy` or `command -v t3-claude-proxy` prints that path.
+`bin/t3-codex-proxy.mjs`, `bin/t3-claude-proxy.mjs`, or
+`bin/agy`. After npm installation,
+`command -v` with the provider command prints that path.
 
 Codex's shared app-server requires a coordinated T3 restart to adopt a changed
 executable. Claude uses the wrapper when T3 starts its next SDK process; its
@@ -109,7 +113,8 @@ restarting a shared backend.
 
 See [Codex configuration and compatibility](docs/usage.md) for writable roots,
 version support and hot reload, and [Claude setup and limitations](docs/claude.md)
-for its protocol, configuration and compatibility boundary.
+for its protocol, configuration and compatibility boundary. See
+[Antigravity setup and limits](docs/antigravity.md) for the new ACP adapter.
 
 ## Check the installation
 

@@ -8,6 +8,11 @@ import { randomBytes } from 'node:crypto';
 export const DEFAULT_OVERRIDES = Object.freeze({ reviewWorkflow: true, prWaiting: true, browserRouting: true, environmentRouting: true,
   prToolRouting: true, deviceRouting: true, sudoAuthentication: true });
 export const DEFAULT_ADDITIONAL_WRITABLE_ROOTS = Object.freeze([]);
+export const PROVIDERS = Object.freeze({
+  codex: { label: 'Codex', executable: 'codex', key: 'realCodex', local: '../config.local.json' },
+  claude: { label: 'Claude', executable: 'claude', key: 'realClaude', local: '../config.claude.local.json' },
+  antigravity: { label: 'Antigravity', executable: 'agy', key: 'realAntigravity', local: '../config.antigravity.local.json' },
+});
 
 function defaultConfigDirectory(env = process.env) {
   return env.XDG_CONFIG_HOME || path.join(env.HOME || os.homedir(), '.config');
@@ -72,12 +77,13 @@ export function inspectWritableRoots(roots = []) {
 
 export function normalizeConfig(config = {}, provider = 'codex') {
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('invalid_proxy_config');
-  const key = provider === 'claude' ? 'realClaude' : 'realCodex';
+  const key = PROVIDERS[provider]?.key;
+  if (!key) throw new Error('unsupported_proxy_provider');
   const executable = config[key];
   if (typeof executable !== 'string' || !path.isAbsolute(executable)) throw new Error(`absolute_real_${provider}_required`);
-  if (provider === 'claude') {
-    if (config.additionalWritableRoots?.length) throw new Error('claude_writable_roots_unsupported');
-    return { realClaude: executable, overrides: resolveOverrides(config.overrides) };
+  if (provider !== 'codex') {
+    if (config.additionalWritableRoots?.length) throw new Error(`${provider}_writable_roots_unsupported`);
+    return { [key]: executable, overrides: resolveOverrides(config.overrides) };
   }
   const additionalWritableRoots = Object.hasOwn(config, 'additionalWritableRoots')
     ? config.additionalWritableRoots : DEFAULT_ADDITIONAL_WRITABLE_ROOTS;
@@ -86,8 +92,9 @@ export function normalizeConfig(config = {}, provider = 'codex') {
 }
 
 export async function loadConfig({ configFile, env = process.env, provider = 'codex' } = {}) {
-  configFile ??= resolveConfigFile({ env, provider, packageConfigFile: new URL(
-    provider === 'claude' ? '../config.claude.local.json' : '../config.local.json', import.meta.url) });
+  const info = PROVIDERS[provider];
+  if (!info) throw new Error('unsupported_proxy_provider');
+  configFile ??= resolveConfigFile({ env, provider, packageConfigFile: new URL(info.local, import.meta.url) });
   let config = {};
   try {
     config = JSON.parse(await readFile(configFile, 'utf8'));
@@ -96,7 +103,7 @@ export async function loadConfig({ configFile, env = process.env, provider = 'co
   }
   const executable = env[`T3_${provider.toUpperCase()}_PROXY_REAL_${provider.toUpperCase()}`];
   if (executable !== undefined && executable !== '') {
-    config = { ...config, [provider === 'claude' ? 'realClaude' : 'realCodex']: executable };
+    config = { ...config, [info.key]: executable };
   }
   if (provider === 'codex' && env.T3_CODEX_PROXY_ADDITIONAL_WRITABLE_ROOTS !== undefined) {
     try { config = { ...config, additionalWritableRoots: JSON.parse(env.T3_CODEX_PROXY_ADDITIONAL_WRITABLE_ROOTS) }; }

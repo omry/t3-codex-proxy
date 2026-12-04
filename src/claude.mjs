@@ -6,8 +6,8 @@ import { startMcpProxy } from './mcp-proxy.mjs';
 import { MAX_FRAME_BYTES } from './framing.mjs';
 import { runProcess } from './process.mjs';
 
-const WRAPPER_PATHS = ['t3-codex-proxy', 't3-claude-proxy'].map(name =>
-  fileURLToPath(new URL(`../bin/${name}.mjs`, import.meta.url)));
+const WRAPPER_PATHS = ['t3-codex-proxy.mjs', 't3-claude-proxy.mjs', 'agy'].map(name =>
+  fileURLToPath(new URL(`../bin/${name}`, import.meta.url)));
 const RUNTIME_START = "<runtime_info>In case you're asked: you are running in T3 Code through the Claude Code harness.";
 // Exact end of T3's captured 5611 append. User launch-argument appends follow it.
 export const CLAUDE_APPEND_END = '\n### Text the user must read mid-turn\n\nText you write before a tool call may reach the user only as a one-line summary. When the user must read something in full before your turn ends, such as a draft, a code block, or what a question you\'re about to ask refers to, send it with `send_to_user`. Put everything else in your final reply.\n';

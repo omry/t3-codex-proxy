@@ -6,8 +6,8 @@ import { PROXY_CHECK_REQUEST_GUIDANCE } from './diagnostics.mjs';
 import { runProcess } from './process.mjs';
 export { usesWindowsCommandShell, windowsShellInputIsSafe } from './process.mjs';
 
-const WRAPPER_PATHS = ['t3-codex-proxy', 't3-claude-proxy'].map(name =>
-  fileURLToPath(new URL(`../bin/${name}.mjs`, import.meta.url)));
+const WRAPPER_PATHS = ['t3-codex-proxy.mjs', 't3-claude-proxy.mjs', 'agy'].map(name =>
+  fileURLToPath(new URL(`../bin/${name}`, import.meta.url)));
 
 function rewriteSandboxPolicy(message, additionalWritableRoots = []) {
   if (message?.method !== 'turn/start') return message;

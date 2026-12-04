@@ -7,10 +7,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-for (const provider of ['codex', 'claude']) test(`${provider} configure page is loopback-bound, origin-checked and writes private config`, { timeout: 10000 }, async t => {
-  const label = provider === 'claude' ? 'Claude' : 'Codex';
+for (const provider of ['codex', 'claude', 'antigravity']) test(`${provider} configure page is loopback-bound, origin-checked and writes private config`, { timeout: 10000 }, async t => {
+  const label = provider === 'antigravity' ? 'Antigravity' : provider === 'claude' ? 'Claude' : 'Codex';
   const key = `real${label}`;
-  const binary = fileURLToPath(new URL(`../bin/t3-${provider}-proxy.mjs`, import.meta.url));
+  const binary = fileURLToPath(new URL(provider === 'antigravity' ? '../bin/agy' : `../bin/t3-${provider}-proxy.mjs`, import.meta.url));
   const root = await mkdtemp(path.join(tmpdir(), 't3-proxy-configure-'));
   const config = path.join(root, 'config.json');
   const child = spawn(process.execPath, [binary, 'configure'], {

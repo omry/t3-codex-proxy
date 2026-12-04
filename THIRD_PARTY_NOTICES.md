@@ -26,6 +26,11 @@ The Claude append boundaries in `src/claude.mjs`, the ToolSearch variant in
 from T3 Code nightly 5611. The fixture records its source digest and SDK protocol
 provenance. The wrapper's protocol handling is implemented in this project.
 
+The ACP envelope and session PR-linking boundaries in `src/antigravity.mjs`
+and `test/fixtures/t3-antigravity-guidance-5611.json` derive from T3 Code
+nightly 5611. The fixture records the source digest. ACP protocol forwarding
+is implemented in this project; Antigravity is not bundled.
+
 T3 Code's MIT notice is reproduced below. This project does not bundle T3 Code
 the Codex CLI, Claude Code, or the Claude Agent SDK.
 
