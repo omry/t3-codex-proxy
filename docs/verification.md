@@ -145,7 +145,7 @@ received T3 developer guidance. It quoted this complete remaining bullet:
 The user's own AGENTS.md graphical-sudo instructions remained present. Its live
 `proxy-check` and read-only `orchestrator_capabilities` calls connected, and both
 proxy-process access and the current-turn create/delete marker check passed for
-`/home/omry/.local/state/awd`. Device developer guidance remained inactive; only
+the configured writable root. Device developer guidance remained inactive; only
 its exposed descriptions were checked live. No device operation, sudo command,
 administrator-password request, actual delegate wait, or timeout recovery was
 exercised. The changed device paragraph remains covered by isolated tests.
@@ -226,7 +226,7 @@ result; the diagnostic was not weakened to hide retained conflicts.
 
 The read-only `orchestrator_capabilities` call succeeds. Both proxy-process
 access and the current-turn create/delete marker check pass for
-`/home/omry/.local/state/awd`. Device developer guidance remains inactive here;
+the configured writable root. Device developer guidance remains inactive here;
 only its tool descriptions were checked live. Delivery of the repaired device
 paragraph remains covered by the isolated real-Codex smoke, not a live device
 session. No device access was enabled, no administrator command or password
@@ -301,7 +301,7 @@ The current live diagnostic connects successfully. Received review, waiting,
 browser, environment, and PR guidance and exposed tool descriptions remain
 consistent with the workflow-controlled policy. The effective waiting-tool
 schemas contain no conflicting instruction. Both the proxy-process check and
-the current-turn create/delete check pass for `/home/omry/.local/state/awd`.
+the current-turn create/delete check pass for the configured writable root.
 
 Agent device access was initially off. With the user's approval, a temporary
 project-only override was enabled and a new turn was queued in this conversation.
@@ -354,7 +354,7 @@ current received developer context contains all three review rules previously
 reported UNKNOWN. Inspection of the received guidance, effective waiting
 schemas, and exposed tool descriptions supports all nine current compatibility
 checks. Both proxy-process access and the current-turn create/delete check pass
-for `/home/omry/.local/state/awd`.
+for the configured writable root.
 
 After the user approved activation on 2026-11-28, the T3-managed shared Codex
 wrapper PID 2125135 received SIGTERM and exited. T3 started replacement wrappers
@@ -362,7 +362,7 @@ wrapper PID 2125135 received SIGTERM and exited. T3 started replacement wrappers
 post-restart live diagnostic reconnected and passed all nine current instruction
 checks after inspection of received guidance and tool metadata. The writable-root
 create/delete check passed again. The one-time continuation task was disabled
-after it ran. AWD run `run_67kp2jmh9qn8s4sr53j7n4tnty` records this activation.
+after it ran.
 
 Device developer guidance is inactive in this live conversation. The live check
 therefore covers its exposed tool descriptions, not the new device-section
@@ -444,7 +444,7 @@ its complete rewrite was verified by the isolated real-Codex smoke, while the
 live check covers the exposed descriptions. The waiting metadata scan was
 complete, with no known conflicts; installed output schemas use a plain-string
 `next`. Both proxy-process access and this turn's create/delete marker check
-passed for `/home/omry/.local/state/awd`. The earlier read-only
+passed for the configured writable root. The earlier read-only
 `orchestrator_capabilities` call in this thread succeeded; the live diagnostic
 also authenticated a fresh upstream `tools/list` request.
 
