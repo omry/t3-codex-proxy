@@ -153,7 +153,7 @@ async function launchIsolatedPublic(t, realCodex, args = ['app-server'], config 
   await mkdir(path.join(root, 'bin'), { recursive: true });
   await mkdir(path.join(root, 'src'), { recursive: true });
   for (const file of ['bin/t3-codex-proxy.mjs', 'src/config.mjs', 'src/configure.mjs', 'src/framing.mjs',
-    'src/mcp-proxy.mjs', 'src/policy.mjs', 'src/routing.mjs', 'src/compatibility.mjs', 'src/diagnostics.mjs', 'src/wrapper.mjs']) {
+    'src/process.mjs', 'src/mcp-proxy.mjs', 'src/policy.mjs', 'src/routing.mjs', 'src/compatibility.mjs', 'src/diagnostics.mjs', 'src/wrapper.mjs']) {
     await copyFile(file, path.join(root, file));
   }
   await chmod(path.join(root, 'bin/t3-codex-proxy.mjs'), 0o755);
@@ -277,7 +277,7 @@ test('wrapper-owned MCP proxy is used by child and closes with child', { timeout
     url: `http://127.0.0.1:${upstream.address().port}/mcp`, http_headers: { Authorization: 'Bearer private-token-marker' },
   } } } });
   const settings = (await peer.waitFor(x => x.id === 1)).result.received.params.config['mcp_servers.t3-code'];
-  assert.match(settings.url, /\/t3-codex-proxy\/[0-9a-f]+\/mcp$/);
+  assert.match(settings.url, /\/t3-agent-proxy\/[0-9a-f]+\/mcp$/);
   peer.send({ id: 2, method: 'http-test', params: { url: settings.url, authorization: settings.http_headers.Authorization } });
   assert.ok((await peer.waitFor(x => x.id === 2)).result.result.tools[0].description.includes(REVIEW_GUIDANCE));
   peer.child.stdin.end(); assert.equal((await peer.exit).code, 0);

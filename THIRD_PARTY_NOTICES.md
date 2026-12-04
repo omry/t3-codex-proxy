@@ -21,8 +21,13 @@ The handoff, device identifier, and administrator-authentication strings in
 derive from T3 Code `v0.1.14-nightly.20261202.5611`, captured from the installed
 AppImage on 2026-12-03. The fixture records its SHA-256 and partial coverage.
 
+The Claude append boundaries in `src/claude.mjs`, the ToolSearch variant in
+`src/routing.mjs`, and `test/fixtures/t3-claude-guidance-5611.json` also derive
+from T3 Code nightly 5611. The fixture records its source digest and SDK protocol
+provenance. The wrapper's protocol handling is implemented in this project.
+
 T3 Code's MIT notice is reproduced below. This project does not bundle T3 Code
-or the Codex CLI.
+the Codex CLI, Claude Code, or the Claude Agent SDK.
 
 MIT License
 

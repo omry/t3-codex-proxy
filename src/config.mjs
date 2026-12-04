@@ -13,8 +13,8 @@ function defaultConfigDirectory(env = process.env) {
   return env.XDG_CONFIG_HOME || path.join(env.HOME || os.homedir(), '.config');
 }
 
-export function resolveConfigFile({ env = process.env, packageConfigFile } = {}) {
-  const configured = env.T3_CODEX_PROXY_CONFIG;
+export function resolveConfigFile({ env = process.env, packageConfigFile, provider = 'codex' } = {}) {
+  const configured = env[`T3_${provider.toUpperCase()}_PROXY_CONFIG`];
   if (configured !== undefined) {
     if (typeof configured !== 'string' || !configured || !path.isAbsolute(configured)) {
       throw new Error('absolute_proxy_config_required');
@@ -25,13 +25,17 @@ export function resolveConfigFile({ env = process.env, packageConfigFile } = {})
     const local = packageConfigFile instanceof URL ? fileURLToPath(packageConfigFile) : packageConfigFile;
     if (existsSync(local)) return local;
   }
-  return path.join(defaultConfigDirectory(env), 't3-codex-proxy', 'config.json');
+  return path.join(defaultConfigDirectory(env), `t3-${provider}-proxy`, 'config.json');
 }
 
 export function findCodexExecutable(env = process.env, platform = process.platform) {
+  return findExecutable('codex', env, platform);
+}
+
+export function findExecutable(name, env = process.env, platform = process.platform) {
   for (const directory of String(env.PATH ?? '').split(path.delimiter).filter(Boolean)) {
-    for (const name of platform === 'win32' ? ['codex.exe', 'codex.cmd', 'codex.bat', 'codex'] : ['codex']) {
-      const candidate = path.join(directory, name);
+    for (const filename of platform === 'win32' ? [`${name}.exe`, `${name}.cmd`, `${name}.bat`, name] : [name]) {
+      const candidate = path.join(directory, filename);
       try { accessSync(candidate, fsConstants.X_OK); return candidate; } catch { /* Try the next PATH entry. */ }
     }
   }
@@ -66,36 +70,43 @@ export function inspectWritableRoots(roots = []) {
   return { paths: [...configured], entries, configured: configured.length, processWritable, status };
 }
 
-export function normalizeConfig(config = {}) {
+export function normalizeConfig(config = {}, provider = 'codex') {
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('invalid_proxy_config');
-  const realCodex = config.realCodex;
-  if (typeof realCodex !== 'string' || !path.isAbsolute(realCodex)) throw new Error('absolute_real_codex_required');
+  const key = provider === 'claude' ? 'realClaude' : 'realCodex';
+  const executable = config[key];
+  if (typeof executable !== 'string' || !path.isAbsolute(executable)) throw new Error(`absolute_real_${provider}_required`);
+  if (provider === 'claude') {
+    if (config.additionalWritableRoots?.length) throw new Error('claude_writable_roots_unsupported');
+    return { realClaude: executable, overrides: resolveOverrides(config.overrides) };
+  }
   const additionalWritableRoots = Object.hasOwn(config, 'additionalWritableRoots')
     ? config.additionalWritableRoots : DEFAULT_ADDITIONAL_WRITABLE_ROOTS;
-  return { realCodex, overrides: resolveOverrides(config.overrides),
+  return { realCodex: executable, overrides: resolveOverrides(config.overrides),
     additionalWritableRoots: resolveAdditionalWritableRoots(additionalWritableRoots) };
 }
 
-export async function loadConfig({ configFile, env = process.env } = {}) {
-  configFile ??= resolveConfigFile({ env, packageConfigFile: new URL('../config.local.json', import.meta.url) });
+export async function loadConfig({ configFile, env = process.env, provider = 'codex' } = {}) {
+  configFile ??= resolveConfigFile({ env, provider, packageConfigFile: new URL(
+    provider === 'claude' ? '../config.claude.local.json' : '../config.local.json', import.meta.url) });
   let config = {};
   try {
     config = JSON.parse(await readFile(configFile, 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw new Error('invalid_proxy_config');
   }
-  if (env.T3_CODEX_PROXY_REAL_CODEX !== undefined && env.T3_CODEX_PROXY_REAL_CODEX !== '') {
-    config = { ...config, realCodex: env.T3_CODEX_PROXY_REAL_CODEX };
+  const executable = env[`T3_${provider.toUpperCase()}_PROXY_REAL_${provider.toUpperCase()}`];
+  if (executable !== undefined && executable !== '') {
+    config = { ...config, [provider === 'claude' ? 'realClaude' : 'realCodex']: executable };
   }
-  if (env.T3_CODEX_PROXY_ADDITIONAL_WRITABLE_ROOTS !== undefined) {
+  if (provider === 'codex' && env.T3_CODEX_PROXY_ADDITIONAL_WRITABLE_ROOTS !== undefined) {
     try { config = { ...config, additionalWritableRoots: JSON.parse(env.T3_CODEX_PROXY_ADDITIONAL_WRITABLE_ROOTS) }; }
     catch { throw new Error('invalid_additional_writable_roots'); }
   }
-  return normalizeConfig(config);
+  return normalizeConfig(config, provider);
 }
 
-export async function writeConfig(configFile, config) {
-  const normalized = normalizeConfig(config);
+export async function writeConfig(configFile, config, { provider = 'codex' } = {}) {
+  const normalized = normalizeConfig(config, provider);
   const directory = path.dirname(configFile instanceof URL ? fileURLToPath(configFile) : configFile);
   const target = configFile instanceof URL ? fileURLToPath(configFile) : configFile;
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -110,7 +121,7 @@ export async function writeConfig(configFile, config) {
   return normalized;
 }
 
-export function watchConfig(configFile, { env = process.env, onChange, report = () => {} } = {}) {
+export function watchConfig(configFile, { env = process.env, onChange, report = () => {}, provider = 'codex' } = {}) {
   const filePath = configFile instanceof URL ? fileURLToPath(configFile) : configFile;
   const fileName = path.basename(filePath);
   let closed = false;
@@ -121,7 +132,7 @@ export function watchConfig(configFile, { env = process.env, onChange, report = 
     if (loading) { queued = true; return; }
     loading = true;
     try {
-      const config = await loadConfig({ configFile, env });
+      const config = await loadConfig({ configFile, env, provider });
       onChange?.(config);
       report('config_reloaded');
     } catch {

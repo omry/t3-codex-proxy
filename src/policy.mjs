@@ -239,8 +239,12 @@ function rewriteToolsList(message, rewriteTool) {
 }
 
 export function createPolicy(version, report = () => {}, overrides) {
+  return createGuidancePolicy({ ...selectCompatibility(version), t3Version: version }, report, overrides);
+}
+
+// Transport adapters supply compatibility evidence; substitutions stay shared.
+export function createGuidancePolicy({ t3Version: version, ...compatibility }, report = () => {}, overrides) {
   const settings = resolveOverrides(overrides);
-  const compatibility = selectCompatibility(version);
   const rules = compatibility.fixSet === 'legacy' ? legacyRules : compatibility.fixSet === 'current' ? currentRules : {};
   const featureRules = { reviewWorkflow: rules, prWaiting: prWaitingRules[compatibility.fixSet] ?? {},
     browserRouting: browserRoutingRules[compatibility.fixSet] ?? {},
@@ -356,6 +360,7 @@ export function createPolicy(version, report = () => {}, overrides) {
   else report(`t3_fixset_${compatibility.fixSet}`);
   return {
     ...compatibility,
+    rewriteContext,
     rewriteDeveloperContext: message => rewriteDeveloperContext(message, rewriteContext),
     rewriteToolsList: message => {
       rewriteToolsList(message, rewriteTool);

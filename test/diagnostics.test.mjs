@@ -42,8 +42,9 @@ async function setup(t, overrides, handler) {
     shouldRewriteToolResult: policy.shouldRewriteToolResult, rewriteToolResult: policy.rewriteToolResult });
   const url = proxy.register(`http://127.0.0.1:${server.address().port}/mcp`);
   t.after(async () => { await proxy.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
-  const request = (method, message, auth = 'Bearer test-secret') => fetch(url, { method, headers: {
+  const request = (method, message, auth = 'Bearer test-secret', extraHeaders = {}) => fetch(url, { method, headers: {
     authorization: auth, 'content-type': 'application/json', 'mcp-session-id': 'session-1',
+    ...extraHeaders,
   }, ...(message ? { body: JSON.stringify(message) } : {}) });
   return { requests, request };
 }
@@ -340,6 +341,53 @@ test('proxy-check preserves upstream authentication failures and rejects nonempt
   assert.equal(invalid.error.code, -32602);
   assert.ok(!JSON.stringify(invalid).includes('privateMarker'));
   assert.equal(requests.length, 1);
+});
+
+test('proxy-check preserves stateless MCP metadata and updates request routing headers', async t => {
+  const meta = {
+    'io.modelcontextprotocol/protocolVersion': '2025-11-25',
+    'io.modelcontextprotocol/clientCapabilities': { elicitation: { form: {} } },
+    progressToken: 'diagnostic-progress',
+  };
+  const { request, requests } = await setup(t, undefined, (req, res, message) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (!message.params?._meta) return res.end(JSON.stringify({ jsonrpc: '2.0', id: message.id,
+      error: { code: -32602, message: 'Required request metadata is missing' } }));
+    assert.equal(req.headers['mcp-method'], message.method);
+    assert.equal(req.headers['mcp-protocol-version'], meta['io.modelcontextprotocol/protocolVersion']);
+    assert.equal(req.headers['mcp-name'], undefined);
+    assert.deepEqual(message.params, { _meta: meta });
+    res.end(JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { tools: [] } }));
+  });
+  const result = await (await request('POST', { jsonrpc: '2.0', id: 30, method: 'tools/call',
+    params: { name: 'proxy-check', arguments: {}, _meta: meta } }, 'Bearer test-secret', {
+    'mcp-protocol-version': meta['io.modelcontextprotocol/protocolVersion'],
+    'mcp-method': 'tools/call', 'mcp-name': 'proxy-check',
+  })).json();
+  assert.equal(result.result.structuredContent.upstreamMcp, 'tools/list succeeded');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].headers.authorization, 'Bearer test-secret');
+  assert.equal(requests[0].headers['mcp-session-id'], 'session-1');
+  assert.equal(JSON.stringify(result).includes('diagnostic-progress'), false);
+});
+
+test('structured-only diagnostic clients receive the full checklist and override mapping', () => {
+  const result = proxyCheckResult(createPolicy('0.1.3', undefined, { reviewWorkflow: false }).diagnostics(), { tools: [] });
+  const projected = JSON.parse(JSON.stringify(result.structuredContent));
+  assert.equal(projected.compatibilityChecks.length, 10);
+  assert.deepEqual(projected.compatibilityChecks.map(check => check.label), [
+    'Review context and continuity', 'PR waiting', 'Browser routing', 'Review-tool routing',
+    'Fixer assignment', 'Delegate waiting and recovery', 'Environment routing', 'PR tool routing',
+    'Device routing', 'Sudo authentication',
+  ]);
+  for (const check of projected.compatibilityChecks) {
+    assert.equal(check.enabled, check.override !== 'reviewWorkflow');
+    assert.equal(typeof check.expected, 'string');
+  }
+  assert.ok(projected.checklist.includes('Device guidance may be absent when the capability is unavailable'));
+  assert.ok(projected.checklist.includes('a visible conflicting instruction does'));
+  assert.ok(projected.checklist.includes('only when the installation works and all ten compatibility checks pass'));
+  assert.equal(projected.checklist, result.content[0].text.split('Diagnostic checklist:\n')[1]);
 });
 
 test('diagnostic SSE replies on a GET stream remain diagnostic; ID reuse restores opaque calls', async t => {
