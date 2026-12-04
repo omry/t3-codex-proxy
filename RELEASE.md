@@ -16,7 +16,9 @@ release. Use Sapling for repository history and commits.
    ```
 
 3. For compatibility changes, run a live `proxy-check` in a running T3
-   session for each changed provider adapter. Record whether the version is tested or assumed compatible.
+   session for each changed provider adapter. For Codex, record whether the
+   version is tested or assumed compatible. For Claude, record content-guarded
+   compatibility with an unknown T3 version; do not infer a tested version range.
 4. Complete the required independent review, PR review, and CI checks for the
    exact candidate head. Keep the source tree and release artifacts local until
    the evidence is shown to the user and publication is approved.

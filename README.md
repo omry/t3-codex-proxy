@@ -72,6 +72,17 @@ After publication, installation will use:
 npm install --global t3-agent-proxy
 ```
 
+If you installed the old `t3-codex-proxy` npm package, remove it first to avoid
+an executable-name collision:
+
+```sh
+npm uninstall --global t3-codex-proxy
+npm install --global t3-agent-proxy
+```
+
+Run both commands in the same backend environment and npm prefix. Uninstalling
+the old package preserves the provider configuration outside the package.
+
 The provider commands remain `t3-codex-proxy` and `t3-claude-proxy`. Their
 configuration locations and environment variables are provider-specific:
 

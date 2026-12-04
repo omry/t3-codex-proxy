@@ -3,11 +3,12 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 const realClaude = process.argv[2];
 if (!realClaude || !path.isAbsolute(realClaude)) throw new Error('Pass the absolute native Claude executable path.');
 const root = await mkdtemp(path.join(tmpdir(), 'claude-native-handshake-'));
 const fixture = JSON.parse(await readFile(new URL('../test/fixtures/t3-claude-guidance-5611.json', import.meta.url)));
-const child = spawn(process.execPath, [new URL('../bin/t3-claude-proxy.mjs', import.meta.url).pathname, '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--print', '--no-session-persistence', '--setting-sources', '', '--settings', '{"disableAllHooks":true}', '--tools', ''], {
+const child = spawn(process.execPath, [fileURLToPath(new URL('../bin/t3-claude-proxy.mjs', import.meta.url)), '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--print', '--no-session-persistence', '--setting-sources', '', '--settings', '{"disableAllHooks":true}', '--tools', ''], {
   env: { PATH: process.env.PATH, HOME: root, CLAUDE_CONFIG_DIR: root,
     T3_CLAUDE_PROXY_CONFIG: path.join(root, 'proxy.json'),
     T3_CLAUDE_PROXY_REAL_CLAUDE: realClaude,

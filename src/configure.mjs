@@ -9,7 +9,7 @@ const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
 function headers(extra = {}, nonce = 'setup') {
   return { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
-    'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'`, ...extra };
+    'content-security-policy': `default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'`, ...extra };
 }
 
 function send(response, status, body, contentType = 'application/json', nonce) {

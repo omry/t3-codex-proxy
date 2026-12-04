@@ -36,7 +36,12 @@ for (const provider of ['codex', 'claude']) test(`${provider} configure page is 
   const page = await fetch(url);
   assert.equal(page.status, 200);
   assert.equal(page.headers.get('x-frame-options'), 'DENY');
-  assert.match(page.headers.get('content-security-policy'), /script-src 'nonce-[0-9a-f]+/);
+  const csp = page.headers.get('content-security-policy');
+  assert.match(csp, /(?:^|;\s*)connect-src 'self'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)default-src 'none'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)script-src 'nonce-[0-9a-f]+'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)base-uri 'none'(?:;|$)/);
+  assert.match(csp, /(?:^|;\s*)frame-ancestors 'none'(?:;|$)/);
   const pageText = await page.text();
   assert.ok(pageText.includes(`T3 Agent Proxy: ${label} setup`));
   assert.ok(pageText.includes('id="environmentRouting"'));
@@ -65,6 +70,12 @@ for (const provider of ['codex', 'claude']) test(`${provider} configure page is 
     origin: 'http://evil.invalid', 'content-type': 'application/json',
   }, body: JSON.stringify({ [key]: '/bin/sh' }) });
   assert.equal(forbidden.status, 404);
+  const wrongToken = new URL(url);
+  const tokenStart = wrongToken.pathname.lastIndexOf('/') + 1;
+  const token = wrongToken.pathname.slice(tokenStart);
+  wrongToken.pathname = wrongToken.pathname.slice(0, tokenStart) + token.slice(0, -1) + (token.endsWith('0') ? '1' : '0');
+  assert.equal((await fetch(wrongToken)).status, 404);
+  assert.equal((await fetch(new URL(`${wrongToken.pathname}/config`, wrongToken.origin))).status, 404);
   assert.equal((await fetch(url + '/config')).status, 200);
   const saved = await fetch(url + '/config', { method: 'POST', headers: {
     origin: new URL(url).origin, 'content-type': 'application/json',

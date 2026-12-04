@@ -11,6 +11,11 @@ app with a WSL backend, use paths and Node.js from inside that backend.
 
 ## Published installation
 
+If the old `t3-codex-proxy` npm package is installed, run
+`npm uninstall --global t3-codex-proxy` first in the same backend environment
+and npm prefix. This avoids an executable-name collision and preserves the
+provider configuration outside the package.
+
 Install the package globally in the backend environment:
 
 ```sh
