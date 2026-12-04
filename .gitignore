@@ -1,4 +1,5 @@
 .local/
+/AGENTS.local.md
 .agents/
 .aws/
 .codex/

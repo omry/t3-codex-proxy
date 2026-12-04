@@ -5,6 +5,11 @@ This repository uses Sapling for version control.
 - Use `sl status`, `sl diff`, and `sl commit` for checkpoints.
 - Do not use Git commands for repository history or commits.
 
+## Additional local instructions
+
+If [AGENTS.local.md](AGENTS.local.md) exists, read it and follow its additional
+local instructions before working in this repository.
+
 ## Release verification and approval
 
 The executable release procedure is documented in [RELEASE.md](RELEASE.md).
