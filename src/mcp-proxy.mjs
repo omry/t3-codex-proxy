@@ -84,7 +84,9 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
       }
       if (localCheck) {
         // Authorize through T3 using the caller's existing route, credentials and MCP session.
-        body = Buffer.from(JSON.stringify({ ...parsed, method: 'tools/list', params: {} }));
+        // Stateless MCP also requires the caller's protocol/capability metadata.
+        const params = Object.hasOwn(parsed.params, '_meta') ? { _meta: parsed.params._meta } : {};
+        body = Buffer.from(JSON.stringify({ ...parsed, method: 'tools/list', params }));
       }
       const rewrite = message => {
         if (!message || typeof message !== 'object' || message.method || !Object.hasOwn(message, 'id')) return message;
@@ -122,6 +124,8 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
       if (localCheck) {
         delete headers['content-md5'];
         delete headers.digest;
+        if (headers['mcp-method'] !== undefined) headers['mcp-method'] = 'tools/list';
+        delete headers['mcp-name'];
       }
       if (headers['content-length'] !== undefined) headers['content-length'] = String(body.length);
       upstream = (route.protocol === 'https:' ? https : http).request(route, {
@@ -202,8 +206,8 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
           url.username || url.password || url.hash) throw new Error('unsupported_mcp_endpoint');
       // Persisted local URLs belong to a previous wrapper process. Never proxy
       // back to them: T3 must supply a fresh original endpoint on resume/fork.
-      if (/^\/t3-codex-proxy\//.test(url.pathname)) throw new Error('stale_proxy_endpoint');
-      const path = `/t3-codex-proxy/${randomBytes(24).toString('hex')}/mcp`;
+      if (/^\/t3-(?:agent|codex)-proxy\//.test(url.pathname)) throw new Error('stale_proxy_endpoint');
+      const path = `/t3-agent-proxy/${randomBytes(24).toString('hex')}/mcp`;
       routes.set(path, url);
       const local = origin + path;
       byUpstream.set(endpoint, local);
