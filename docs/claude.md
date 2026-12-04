@@ -3,7 +3,7 @@
 `t3-claude-proxy` is a separate executable in the same package as
 `t3-codex-proxy`. Both use the shared guidance policy, MCP proxy, diagnostics,
 and process forwarding. Claude and Codex keep their own protocol adapters.
-Antigravity is follow-up work; this candidate does not support it.
+Antigravity has a separate [ACP adapter candidate](antigravity.md).
 
 The project and npm package are named `t3-agent-proxy`. The executable names
 remain `t3-claude-proxy` and `t3-codex-proxy`, with separate provider configuration.

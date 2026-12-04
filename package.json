@@ -1,8 +1,8 @@
 {
   "name": "t3-agent-proxy",
   "version": "0.1.10",
-  "description": "Local compatibility wrappers for T3 Codex and Claude agents",
-  "keywords": ["t3", "codex", "claude", "agents", "proxy"],
+  "description": "Local compatibility wrappers for T3 Codex, Claude and Antigravity agents",
+  "keywords": ["t3", "codex", "claude", "antigravity", "agents", "proxy"],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -12,7 +12,8 @@
   "engines": { "node": ">=24" },
   "bin": {
     "t3-codex-proxy": "bin/t3-codex-proxy.mjs",
-    "t3-claude-proxy": "bin/t3-claude-proxy.mjs"
+    "t3-claude-proxy": "bin/t3-claude-proxy.mjs",
+    "t3-antigravity-proxy": "bin/agy"
   },
   "files": [
     "bin/",
@@ -21,6 +22,7 @@
     "README.md",
     "docs/usage.md",
     "docs/claude.md",
+    "docs/antigravity.md",
     "docs/verification.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
@@ -29,7 +31,7 @@
   "scripts": {
     "test": "node --test --test-isolation=none test/*.test.mjs",
     "smoke:codex": "node scripts/smoke-codex.mjs",
-    "check": "node --check bin/t3-codex-proxy.mjs && node --check src/config.mjs && node --check src/configure.mjs && node --check src/compatibility.mjs && node --check src/routing.mjs && node --check src/policy.mjs && node --check src/diagnostics.mjs && node --check src/framing.mjs && node --check src/mcp-proxy.mjs && node --check src/wrapper.mjs && node --check src/process.mjs && node --check src/claude.mjs && node --check bin/t3-claude-proxy.mjs",
+    "check": "node --check bin/t3-codex-proxy.mjs && node --check src/config.mjs && node --check src/configure.mjs && node --check src/compatibility.mjs && node --check src/routing.mjs && node --check src/policy.mjs && node --check src/diagnostics.mjs && node --check src/framing.mjs && node --check src/mcp-proxy.mjs && node --check src/wrapper.mjs && node --check src/process.mjs && node --check src/claude.mjs && node --check bin/t3-claude-proxy.mjs && node --check src/antigravity.mjs && node --check bin/agy",
     "pack:check": "npm pack --dry-run",
     "smoke:claude": "node scripts/smoke-claude.mjs"
   }

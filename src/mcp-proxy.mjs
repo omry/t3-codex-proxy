@@ -31,7 +31,7 @@ async function readBounded(stream) {
 }
 
 export async function startMcpProxy({ report = () => {}, rewriteToolsList = message => message,
-  shouldRewriteToolResult = () => false, rewriteToolResult = message => message, diagnostics } = {}) {
+  shouldRewriteToolResult = () => false, rewriteToolResult = message => message, diagnostics, deferredTools = false } = {}) {
   const routes = new Map();
   const byUpstream = new Map();
   const upstreamRequests = new Set();
@@ -59,10 +59,18 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
       let body = await readBounded(request);
       let parsed;
       try { parsed = JSON.parse(body.toString('utf8')); } catch { /* Forward opaque bodies. */ }
+      const callName = parsed?.params?.name;
+      const deferredCall = deferredTools && callName === 'tool_call';
+      const deferredName = parsed?.params?.arguments?.name;
+      const toolName = deferredCall && typeof deferredName === 'string' ? deferredName.trim() : callName;
       const localCheck = diagnostics && request.method === 'POST' && parsed?.method === 'tools/call' &&
         (typeof parsed.id === 'string' || typeof parsed.id === 'number') && parsed.params?.name === PROXY_CHECK_TOOL.name;
-      const checkArguments = parsed?.params && Object.hasOwn(parsed.params, 'arguments') ? parsed.params.arguments : {};
-      if (localCheck && (!checkArguments || typeof checkArguments !== 'object' || Array.isArray(checkArguments) ||
+      const localDeferredCheck = diagnostics && deferredCall && request.method === 'POST' && parsed?.method === 'tools/call' &&
+        (typeof parsed.id === 'string' || typeof parsed.id === 'number') && toolName === PROXY_CHECK_TOOL.name;
+      const isCheck = localCheck || localDeferredCheck;
+      const callArguments = deferredCall ? parsed.params.arguments : parsed?.params;
+      const checkArguments = callArguments && Object.hasOwn(callArguments, 'arguments') ? callArguments.arguments : {};
+      if (isCheck && (!checkArguments || typeof checkArguments !== 'object' || Array.isArray(checkArguments) ||
           Object.keys(checkArguments).length > 0)) {
         response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
         return response.end(JSON.stringify({ jsonrpc: '2.0', id: parsed.id ?? null,
@@ -71,8 +79,9 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
       if (request.method === 'POST' && typeof parsed?.method === 'string' &&
           (typeof parsed.id === 'string' || typeof parsed.id === 'number')) {
         const key = listKey(session, parsed.id);
-        if (parsed.method === 'tools/list' || localCheck) requestKind = localCheck ? 'check' : 'list';
-        else if (parsed.method === 'tools/call' && shouldRewriteToolResult(parsed.params?.name)) requestKind = { tool: parsed.params.name };
+        if (parsed.method === 'tools/list' || isCheck) requestKind = isCheck ? 'check' : 'list';
+        else if (parsed.method === 'tools/call' && deferredTools && toolName === 'tool_search' && !deferredCall) requestKind = { tool: 'tool_search', search: true };
+        else if (parsed.method === 'tools/call' && shouldRewriteToolResult(toolName)) requestKind = { tool: toolName };
         if (requestKind !== undefined) {
           if (!responseKinds.has(key) && responseKinds.size >= 4096) return endError(response, 503, 'too_many_list_ids');
           requestKey = key;
@@ -82,7 +91,7 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
           responseKinds.delete(key);
         }
       }
-      if (localCheck) {
+      if (isCheck) {
         // Authorize through T3 using the caller's existing route, credentials and MCP session.
         // Stateless MCP also requires the caller's protocol/capability metadata.
         const params = Object.hasOwn(parsed.params, '_meta') ? { _meta: parsed.params._meta } : {};
@@ -101,6 +110,20 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
           }
         } else if (!responseKinds.has(key)) return message;
         const kind = request.method === 'POST' ? requestKind : responseKinds.get(key);
+        if (kind?.search === true && message.result && !message.result.isError) {
+          // Deferred schemas arrive as tool results, not tools/list. Inspect
+          // only correlated tool_search replies, preserving arbitrary data.
+          if (Array.isArray(message.result.structuredContent?.tools)) rewriteToolsList({ result: message.result.structuredContent });
+          for (const part of message.result.content ?? []) {
+            if (part?.type !== 'text' || typeof part.text !== 'string') continue;
+            let data; try { data = JSON.parse(part.text); } catch { continue; }
+            if (Array.isArray(data?.tools)) {
+              rewriteToolsList({ result: data });
+              part.text = JSON.stringify(data);
+            }
+          }
+          return message;
+        }
         if (kind?.tool) return rewriteToolResult(message, kind.tool);
         if (diagnostics && Array.isArray(message.result?.tools)) {
           if (message.result.tools.some(tool => tool?.name === PROXY_CHECK_TOOL.name)) {
@@ -121,11 +144,14 @@ export async function startMcpProxy({ report = () => {}, rewriteToolsList = mess
       headers.host = route.host;
       // No decompression/recompression: ask the loopback upstream for identity.
       headers['accept-encoding'] = 'identity';
-      if (localCheck) {
+      if (isCheck) {
         delete headers['content-md5'];
         delete headers.digest;
         if (headers['mcp-method'] !== undefined) headers['mcp-method'] = 'tools/list';
         delete headers['mcp-name'];
+        // Read the complete authenticated catalog for diagnostics. Leave
+        // ordinary deferred exposure unchanged; this grants no extra access.
+        if (deferredTools) delete headers['t3-tool-exposure'];
       }
       if (headers['content-length'] !== undefined) headers['content-length'] = String(body.length);
       upstream = (route.protocol === 'https:' ? https : http).request(route, {

@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { DEFAULT_OVERRIDES, findExecutable, normalizeConfig, writeConfig } from './config.mjs';
+import { DEFAULT_OVERRIDES, PROVIDERS, findExecutable, normalizeConfig, writeConfig } from './config.mjs';
 
 const MAX_CONFIG_BYTES = 32 * 1024;
 const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
@@ -30,8 +30,7 @@ async function boundedBody(request) {
 }
 
 function page(nonce, provider) {
-  const label = provider === 'claude' ? 'Claude' : 'Codex';
-  const key = `real${label}`;
+  const { label, key } = PROVIDERS[provider];
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T3 Agent Proxy: ${label} setup</title><style>
@@ -62,7 +61,8 @@ async function initialConfig(configFile, env, provider) {
     const raw = JSON.parse(await readFile(configFile, 'utf8'));
     return normalizeConfig(raw, provider);
   } catch {
-    return { [provider === 'claude' ? 'realClaude' : 'realCodex']: findExecutable(provider, env), overrides: { ...DEFAULT_OVERRIDES }, ...(provider === 'codex' ? { additionalWritableRoots: [] } : {}) };
+    const { key, executable } = PROVIDERS[provider];
+    return { [key]: findExecutable(executable, env), overrides: { ...DEFAULT_OVERRIDES }, ...(provider === 'codex' ? { additionalWritableRoots: [] } : {}) };
   }
 }
 

@@ -1,10 +1,41 @@
 # Verification
 
+## Antigravity adapter; local candidate
+
+Local validation on 2026-12-04:
+
+- All 334 tests pass, including the Antigravity ACP integration and all existing
+  Codex and Claude tests. `npm run check` passes.
+- Native Antigravity 1.5.24 completes ACP v1 initialize through the wrapper with
+  an empty temporary HOME/app-data directory. No authentication, session creation,
+  or inference ran. Reproduce with `node scripts/handshake-antigravity.mjs /absolute/path/to/agy`.
+- `npm run pack:check` includes all three executables and the Antigravity guide.
+  It excludes local configuration, tests, fixtures and investigation evidence.
+- The installed T3 nightly 5611 fixture records its source SHA-256. Antigravity
+  derives compatibility from T3's initialize client version and still reports
+  assumed compatibility; Codex fixture coverage does not imply ACP coverage.
+
+Live verification passed on 2026-12-04 in the existing Antigravity test thread,
+using T3 nightly 5611, Antigravity 1.5.24 and `gemini-4-neon-high`. The model
+called `proxy-check` and `orchestrator_capabilities`, inspected its received T3
+guidance and deferred tool descriptions, and reported all ten checks PASS.
+Device guidance was not active; only its descriptions were checked. This
+verifies instruction consistency and authenticated MCP connectivity, not live
+delegation timers, timeout recovery or device control.
+
+The initial test had used the original executable because the provider was
+not configured. T3 also requires a custom Antigravity executable to be named
+`agy` or `antigravity`, directly or after symlink resolution. The source entry
+is now `bin/agy`; npm still installs `t3-antigravity-proxy`. The provider's
+`binaryPath` now points to this checkout entry. T3 hot-reloaded the setting,
+and a fresh session launched the wrapper without a shared backend restart.
+No remote branch or npm release was changed. See [setup and limits](antigravity.md).
+
 ## Claude support and t3-agent-proxy rename; local candidate
 
 The candidate provides `t3-claude-proxy` beside `t3-codex-proxy`, sharing the
 text rules, MCP rewriting, diagnostics, configuration/setup helpers and process
-forwarding. No Antigravity adapter is included. The GitHub repository is now
+forwarding. No Antigravity adapter was included in that candidate. The GitHub repository is now
 [omry/t3-agent-proxy](https://github.com/omry/t3-agent-proxy), local npm metadata
 uses `t3-agent-proxy`, and the local Sapling remote points to the renamed repo.
 No source changes, release tags or npm packages have been pushed or published.

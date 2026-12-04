@@ -7,3 +7,4 @@ node_modules/
 coverage/
 /temp/
 config.claude.local.json
+config.antigravity.local.json
