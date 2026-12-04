@@ -1,6 +1,6 @@
 {
   "name": "t3-agent-proxy",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Local compatibility wrappers for T3 Codex, Claude and Antigravity agents",
   "keywords": ["t3", "codex", "claude", "antigravity", "agents", "proxy"],
   "license": "MIT",
