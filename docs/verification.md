@@ -74,10 +74,11 @@ compatibility, not a version-range match. The source capture and its limits
 remain in `test/fixtures/t3-claude-guidance-5611.json`.
 
 This is a truth fix for live instruction and diagnostic delivery. The temporary
-verification thread is archived after saving the final evidence. The T3 project
-list's cosmetic title remains `t3-codex-proxy`: its update tool rejected the
-change because this calling thread lacks full-access mode; that restriction
-was not bypassed. Independent release review, external CI, release qualification
+verification thread is archived after saving the final evidence. The initial T3
+project-title update was denied because the calling thread lacked full-access
+mode. After the user granted temporary full access on 2026-12-04, the title was
+changed to `t3-agent-proxy` and read back successfully. Independent release
+review, external CI, release qualification
 and explicit publication approval remain pending. The older Codex release
 evidence below is historical.
 
